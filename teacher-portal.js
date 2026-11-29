@@ -13,10 +13,13 @@ const activeSchool=()=>state.schools.find(s=>s.school_id===state.schoolId)||stat
 const displaySchool=id=>esc(schoolName(id));
 const nav=[
  ["home","داشبورد","layout-dashboard"],
- ["schools","مدارس من","school"],
+ ["create-task","ثبت تکلیف","clipboard-check"],
+ ["create-exam","ثبت امتحان","graduation-cap"],
+ ["create-project","ثبت پروژه","file-text"],
+ ["work","فعالیت‌های ثبت‌شده","notebook-tabs"],
+ ["grades","ثبت نمرات","award"],
  ["classes","کلاس‌های من","users-round"],
- ["create","ثبت فعالیت جدید","clipboard-plus"],
- ["work","فعالیت‌های ثبت‌شده","notebook-tabs"],["grades","ثبت نمرات","graduation-cap"]
+ ["schools","مدارس من","school"]
 ];
 function schoolOptions(){
  return state.schools.map(s=>'<option value="'+esc(s.school_id)+'" '+(s.school_id===state.schoolId?"selected":"")+'>'+displaySchool(s.school_id)+'</option>').join("");
@@ -41,7 +44,16 @@ function targetChoices(id,audience,grade){
 }
 function home(){
  const schools=state.schools.length,classes=granted().length,students=new Set(state.students.filter(s=>granted().some(c=>c.id===s.class_id)).map(s=>s.user_id)).size;
- return '<section class="teacher-welcome"><div><span>'+icon("sparkles")+' فضای معلم</span><h2>مدیریت کلاس‌ها، ساده و منظم</h2><p>تکلیف‌ها، امتحان‌ها و پروژه‌ها را برای کلاس‌های خود ثبت و پیگیری کنید.</p></div><button data-teacher-page="create">'+icon("plus")+' ثبت فعالیت جدید</button></section>'+
+ const quickLaunch='<section class="quick-launch-dock portal-quick-launch" aria-label="دسترسی سریع معلم">'+
+  '<button type="button" class="quick-launch-tile is-primary" data-teacher-page="create-task"><span class="quick-launch-icon">'+icon("clipboard-check")+'</span><strong>ثبت تکلیف</strong><small>ارسال تکلیف جدید</small></button>'+
+  '<button type="button" class="quick-launch-tile" data-teacher-page="create-exam"><span class="quick-launch-icon">'+icon("graduation-cap")+'</span><strong>ثبت امتحان</strong><small>زمان‌بندی آزمون</small></button>'+
+  '<button type="button" class="quick-launch-tile" data-teacher-page="create-project"><span class="quick-launch-icon">'+icon("file-text")+'</span><strong>ثبت پروژه</strong><small>تحویل فایل پروژه</small></button>'+
+  '<button type="button" class="quick-launch-tile" data-teacher-page="grades"><span class="quick-launch-icon">'+icon("award")+'</span><strong>ثبت نمرات</strong><small>دستی یا اکسل</small></button>'+
+  '<button type="button" class="quick-launch-tile" data-teacher-page="work"><span class="quick-launch-icon">'+icon("notebook-tabs")+'</span><strong>فعالیت‌های من</strong><small>'+state.assignments.length+' مورد ثبت‌شده</small></button>'+
+  '<button type="button" class="quick-launch-tile" data-teacher-page="classes"><span class="quick-launch-icon">'+icon("users-round")+'</span><strong>کلاس‌های من</strong><small>'+classes+' کلاس فعال</small></button>'+
+ '</section>';
+ return '<section class="teacher-welcome"><div><span>'+icon("sparkles")+' فضای معلم</span><h2>مدیریت کلاس‌ها، ساده و منظم</h2><p>تکلیف‌ها، امتحان‌ها و پروژه‌ها را جداگانه و سریع ثبت و پیگیری کنید.</p></div><button data-teacher-page="create-task">'+icon("plus")+' ثبت تکلیف</button></section>'+
+ quickLaunch+
  '<div class="teacher-stats"><div>'+icon("school")+'<span>مدارس</span><strong>'+schools+'</strong></div><div>'+icon("users-round")+'<span>کلاس‌های من</span><strong>'+classes+'</strong></div><div>'+icon("graduation-cap")+'<span>دانش‌آموزان</span><strong>'+students+'</strong></div></div>'+
  '<section class="portal-card"><div class="teacher-card-heading"><div><h2>مدارس محل تدریس</h2><p>برای مشاهده همه مدارس، وارد بخش مدارس من شوید.</p></div><button class="portal-secondary" data-teacher-page="schools">مشاهده همه '+icon("arrow-left")+'</button></div>'+
  '<div class="teacher-school-grid">'+state.schools.slice(0,4).map(s=>schoolCard(s)).join("")+'</div></section>'+
@@ -96,15 +108,27 @@ function classesPage(){
  '<label class="teacher-filter-label">مدرسه<select id="teacherClassesSchool">'+schoolOptions()+'</select></label><div class="teacher-class-grid">'+
  (list.map(c=>'<button class="teacher-class-card" data-teacher-class="'+esc(c.id)+'"><span class="teacher-school-icon">'+icon("book-open")+'</span><strong>'+esc(c.name)+'</strong><small>'+state.students.filter(s=>s.class_id===c.id&&s.school_id===c.school_id).length+' دانش‌آموز · پایه '+esc(c.grade)+'</small><span>دانش‌آموزان کلاس '+icon("arrow-left")+'</span></button>').join("")||'<p class="teacher-empty">کلاسی برای این مدرسه ثبت نشده است.</p>')+'</div></section>';
 }
-function createPage(){
- return '<section class="portal-card teacher-create-card"><div class="teacher-card-heading"><div><h2>'+icon("clipboard-plus")+' ثبت تکلیف، امتحان یا پروژه</h2><p>مدرسه را انتخاب کنید؛ تنها کلاس‌های مجاز همان مدرسه نمایش داده می‌شوند.</p></div></div><form id="teacherMultiAssignmentForm" class="portal-form">'+
- '<div class="teacher-fields-grid"><label>مدرسه<select name="school_id" id="teacherAssignmentSchool" required>'+schoolOptions()+'</select></label><label>نوع فعالیت<select name="kind" required><option value="task">تکلیف</option><option value="exam">امتحان</option><option value="project">پروژه</option></select></label></div>'+
+const CREATE_META={
+ task:{title:"ثبت تکلیف جدید",subtitle:"تکلیف جدید برای دانش‌آموزان یک پایه، کلاس یا افراد مشخص ثبت کنید.",icon:"clipboard-check",placeholder:"مثلاً حل تمرین فصل سوم",dateLabel:"مهلت تحویل تکلیف",submitLabel:"ثبت و ارسال تکلیف"},
+ exam:{title:"ثبت امتحان جدید",subtitle:"تاریخ، درس و محدوده امتحان را برای دانش‌آموزان ثبت کنید.",icon:"graduation-cap",placeholder:"مثلاً آزمون میان‌ترم فصل دوم",dateLabel:"تاریخ برگزاری امتحان",submitLabel:"ثبت و ارسال امتحان"},
+ project:{title:"ثبت پروژه جدید",subtitle:"پروژه کلاسی با امکان بارگذاری فایل توسط دانش‌آموزان ثبت کنید.",icon:"file-text",placeholder:"مثلاً پروژه عملی پودمان دوم",dateLabel:"مهلت تحویل پروژه",submitLabel:"ثبت و ارسال پروژه"}
+};
+function createPage(fixedKind="task"){
+ const kind=CREATE_META[fixedKind]?fixedKind:"task";
+ const meta=CREATE_META[kind];
+ const switcher='<div class="teacher-create-switcher" role="tablist" aria-label="انتخاب نوع ثبت">'+
+  [["create-task","task","تکلیف","clipboard-check"],["create-exam","exam","امتحان","graduation-cap"],["create-project","project","پروژه","file-text"]].map(x=>
+   '<button type="button" role="tab" aria-selected="'+(x[1]===kind)+'" class="teacher-create-tab '+(x[1]===kind?"active":"")+'" data-teacher-page="'+x[0]+'">'+icon(x[3])+' '+x[2]+'</button>'
+  ).join("")+'</div>';
+ return '<section class="portal-card teacher-create-card"><div class="teacher-card-heading"><div><h2>'+icon(meta.icon)+' '+meta.title+'</h2><p>'+meta.subtitle+'</p></div></div>'+switcher+'<form id="teacherMultiAssignmentForm" class="portal-form">'+
+ '<input type="hidden" name="kind" value="'+kind+'">'+
+ '<label class="teacher-target-mode">مدرسه<select name="school_id" id="teacherAssignmentSchool" required>'+schoolOptions()+'</select></label>'+
  '<label class="teacher-target-mode">ارسال برای<select name="audience" id="teacherAudience"><option value="grade">همه دانش‌آموزان یک پایه</option><option value="classes">یک یا چند کلاس مشخص</option><option value="students">دانش‌آموزان انتخابی</option></select></label>'+
  '<div id="teacherGradeField" class="teacher-target-mode"><label>پایه تحصیلی<select name="target_grade" id="teacherTargetGrade">'+gradeOptions(state.schoolId)+'</select></label></div>'+
  '<fieldset class="teacher-fieldset" id="teacherTargetField" hidden><legend id="teacherTargetLegend">انتخاب مخاطبان</legend><p id="teacherTargetHelp"></p><div id="teacherClassChoices" class="teacher-class-checks"></div></fieldset>'+
- '<div class="teacher-fields-grid"><label>درس<input name="subject" maxlength="100" placeholder="مثلاً ریاضی" required></label><label>عنوان<input name="title" minlength="2" maxlength="150" placeholder="مثلاً تمرین فصل سوم" required></label></div>'+
- ''+window.STUNER_JALALI.field("due_date","مهلت انجام یا تحویل")+'<label>توضیحات برای دانش‌آموزان<textarea name="description" rows="4" maxlength="3000" placeholder="جزئیات درس، محدوده صفحات، نکات و راهنمای انجام"></textarea></label>'+
- '<div class="teacher-form-footer"><p>پس از ثبت، فعالیت در بخش مربوط به خودِ دانش‌آموزان انتخاب‌شده نمایش داده می‌شود.</p><button class="portal-primary" type="submit">'+icon("send")+' ثبت و ارسال</button></div></form><p class="portal-error" id="teacherFormMessage" role="status" aria-live="polite"></p></section>';
+ '<div class="teacher-fields-grid"><label>درس<input name="subject" maxlength="100" placeholder="مثلاً ریاضی" required></label><label>عنوان<input name="title" minlength="2" maxlength="150" placeholder="'+meta.placeholder+'" required></label></div>'+
+ ''+window.STUNER_JALALI.field("due_date",meta.dateLabel)+'<label>توضیحات برای دانش‌آموزان<textarea name="description" rows="4" maxlength="3000" placeholder="جزئیات درس، محدوده صفحات، نکات و راهنمای انجام"></textarea></label>'+
+ '<div class="teacher-form-footer"><p>پس از ثبت، در بخش مربوط به دانش‌آموزان انتخاب‌شده نمایش داده می‌شود.</p><button class="portal-primary" type="submit">'+icon("send")+' '+meta.submitLabel+'</button></div></form><p class="portal-error" id="teacherFormMessage" role="status" aria-live="polite"></p></section>';
 }
 function viewTime(value){
  try{return new Intl.DateTimeFormat("fa-IR-u-ca-persian",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Tehran"}).format(new Date(value))}
@@ -137,17 +161,17 @@ function workRows(rows){
 }
 function workPage(){
  const notice=state.flashMessage?'<div class="teacher-work-feedback '+(state.flashType==="success"?"is-success":"is-error")+'" role="status" aria-live="polite">'+icon(state.flashType==="success"?"check-circle":"alert-circle")+'<span>'+esc(state.flashMessage)+'</span></div>':"";
- return '<section class="portal-card"><div class="teacher-card-heading"><div><h2>فعالیت‌های ثبت‌شده</h2><p>فهرست تکالیف، امتحانات و پروژه‌هایی که ارسال کرده‌اید</p></div><div class="teacher-work-actions"><button type="button" data-teacher-refresh class="portal-secondary">به‌روزرسانی گزارش‌ها</button><button data-teacher-page="create" class="portal-secondary">'+icon("plus")+' ثبت جدید</button></div></div>'+notice+workRows(state.assignments)+'</section>';
+ return '<section class="portal-card"><div class="teacher-card-heading"><div><h2>فعالیت‌های ثبت‌شده</h2><p>فهرست تکالیف، امتحانات و پروژه‌هایی که ارسال کرده‌اید</p></div><div class="teacher-work-actions"><button type="button" data-teacher-refresh class="portal-secondary">به‌روزرسانی گزارش‌ها</button><button data-teacher-page="create-task" class="portal-secondary">'+icon("plus")+' تکلیف</button><button data-teacher-page="create-exam" class="portal-secondary">'+icon("plus")+' امتحان</button><button data-teacher-page="create-project" class="portal-secondary">'+icon("plus")+' پروژه</button></div></div>'+notice+workRows(state.assignments)+'</section>';
 }
 function render(){
  if(!state.root)return;
- const pages={home:home,schools:schoolsPage,classes:classesPage,create:createPage,work:workPage,grades:gradePage};
+ const pages={home:home,schools:schoolsPage,classes:classesPage,create:()=>createPage("task"),"create-task":()=>createPage("task"),"create-exam":()=>createPage("exam"),"create-project":()=>createPage("project"),work:workPage,grades:gradePage};
  const label=nav.find(n=>n[0]===state.page)?.[1]||"پنل معلم";
  state.root.innerHTML='<div class="teacher-shell"><header class="teacher-appbar"><button type="button" class="portal-hamburger" data-teacher-menu="toggle" aria-label="باز کردن منوی معلم" aria-expanded="'+state.menu+'"><i data-lucide="menu"></i></button><div class="teacher-page-title"><small>STUNER · پنل معلم</small><h1>'+esc(label)+'</h1></div><span class="teacher-appbar-school">'+icon("school")+' '+displaySchool(state.schoolId)+'</span></header>'+
  (state.menu?'<div class="portal-director-nav"><button type="button" class="portal-nav-scrim" data-teacher-menu="close" aria-label="بستن منو"></button><nav class="portal-nav-menu" aria-label="منوی معلم"><div class="portal-nav-title"><strong>'+icon("graduation-cap")+' پنل معلم</strong><button data-teacher-menu="close" aria-label="بستن">×</button></div>'+nav.map(n=>'<button class="'+(n[0]===state.page?"active":"")+'" data-teacher-page="'+n[0]+'">'+icon(n[2])+' '+n[1]+'</button>').join("")+'<button data-action="picker">'+icon("repeat")+' تغییر نقش یا مدرسه</button><button data-action="logout">'+icon("log-out")+' خروج از حساب</button></nav></div>':"")+
  '<main class="teacher-page">'+(state.inboxNotifications.length?'<aside class="teacher-inbox-notices" role="status" aria-live="polite"><strong>'+icon("bell-ring")+' اعلان تحویل پروژه</strong>'+state.inboxNotifications.slice(0,5).map(n=>'<div><span><b>'+esc(n.student)+'</b> '+(n.updated?'نسخه جدید پروژه «':'پروژه «')+esc(n.project)+'» را '+(n.updated?'ارسال کرده است.':'تحویل داده است.')+'</span><small>'+esc(viewTime(n.submittedAt))+'</small></div>').join("")+'</aside>':"")+pages[state.page]()+'</main></div>';
  window.STUNER_ICONS?.refresh?.();
- if(state.page==="create"){
+ if(state.page==="create"||state.page==="create-task"||state.page==="create-exam"||state.page==="create-project"){
   const audience=state.root.querySelector("#teacherAudience")?.value||"grade";
   renderTargetControls(audience,state.root.querySelector("#teacherTargetGrade")?.value||"");
  }

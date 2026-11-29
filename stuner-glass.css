@@ -464,3 +464,36 @@ body{
   .quick-timer-pill span{display:none}
   .quick-timer-pill{padding:0 11px}
 }
+
+
+/* === STUNER 2.0 Teacher & Principal Quick Launch + Create Type Switcher === */
+.portal-quick-launch{margin-top:0}
+#portalRoot .quick-launch-tile{
+  font-family:inherit;min-height:92px;justify-content:flex-start;
+  border:1px solid var(--st-glass-line,rgba(35,151,106,.19));
+  background:var(--st-glass-fill,rgba(255,255,255,.78));
+}
+#portalRoot .quick-launch-tile.is-primary{
+  background:linear-gradient(145deg,rgba(221,245,231,.94),rgba(245,252,248,.88));
+  border-color:rgba(35,151,106,.32);
+}
+.teacher-create-switcher{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:4px;
+}
+.teacher-create-tab{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:8px 12px;border-radius:13px;cursor:pointer;
+  border:1px solid rgba(35,151,106,.2);background:rgba(244,251,247,.8);
+  color:#174a35;font-size:12.5px;font-weight:800;
+}
+.teacher-create-tab:hover{
+  border-color:rgba(35,151,106,.4);background:rgba(230,247,236,.95);
+}
+.teacher-create-tab.active{
+  background:linear-gradient(135deg,var(--green-700,#187b56),var(--green-900,#0d4937));
+  color:#fff;border-color:transparent;
+  box-shadow:0 8px 18px rgba(17,105,68,.18);
+}
+@media(max-width:560px){
+  .teacher-create-switcher{grid-template-columns:1fr}
+}

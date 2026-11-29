@@ -259,7 +259,16 @@ function principalOptions(){
 function principalSummary(){
  const students=people.filter(p=>p.role==="student"),teachers=people.filter(p=>p.role==="teacher");
  const detail=(label,value)=>'<div class="principal-summary-item"><small>'+label+'</small><strong>'+esc(value||"—")+'</strong></div>';
+ const quickLaunch='<section class="quick-launch-dock portal-quick-launch" aria-label="دسترسی سریع مدیر">'+
+  '<button type="button" class="quick-launch-tile is-primary" data-director-page="students"><span class="quick-launch-icon">'+principalIcon("users-round")+'</span><strong>مدیریت دانش‌آموزان</strong><small>'+students.length+' دانش‌آموز</small></button>'+
+  '<button type="button" class="quick-launch-tile" data-director-page="teachers"><span class="quick-launch-icon">'+principalIcon("graduation-cap")+'</span><strong>مدیریت معلمان</strong><small>'+teachers.length+' معلم</small></button>'+
+  '<button type="button" class="quick-launch-tile" data-director-page="weekly"><span class="quick-launch-icon">'+principalIcon("calendar-days")+'</span><strong>برنامه هفتگی</strong><small>انتشار برنامه کلاس‌ها</small></button>'+
+  '<button type="button" class="quick-launch-tile" data-director-page="announcements"><span class="quick-launch-icon">'+principalIcon("bell")+'</span><strong>اطلاع‌رسانی</strong><small>ارسال پیام به کلاس</small></button>'+
+  '<button type="button" class="quick-launch-tile" data-director-page="classes"><span class="quick-launch-icon">'+principalIcon("school")+'</span><strong>کلاس‌های مدرسه</strong><small>'+classes.length+' کلاس</small></button>'+
+  '<button type="button" class="quick-launch-tile" data-director-page="database"><span class="quick-launch-icon">'+principalIcon("layers")+'</span><strong>ورود پایگاه داده</strong><small>اکسل یا دیتابیس</small></button>'+
+ '</section>';
  return '<section class="teacher-welcome principal-welcome"><div><span>'+principalIcon("sparkles")+' مدیریت هوشمند مدرسه</span><h2>همه بخش‌های '+esc(school.name)+'، در یک نگاه</h2><p>کلاس‌ها، دانش‌آموزان، معلمان و فعالیت‌های آموزشی را از یک پنل منظم مدیریت کنید.</p></div><button type="button" data-director-page="students">'+principalIcon("user-round")+' مدیریت دانش‌آموزان</button></section>'+
+ quickLaunch+
  '<div class="teacher-stats"><div>'+principalIcon("users-round")+'<span>دانش‌آموزان</span><strong>'+students.length+'</strong></div><div>'+principalIcon("graduation-cap")+'<span>معلمان</span><strong>'+teachers.length+'</strong></div><div>'+principalIcon("school")+'<span>کلاس‌ها</span><strong>'+classes.length+'</strong></div></div>'+
  '<section class="portal-card"><div class="teacher-card-heading"><div><h2>'+principalIcon("school")+' مشخصات مدرسه</h2><p>اطلاعات ثبت‌شده هنگام ایجاد مدرسه</p></div><span class="portal-kind">'+esc(schoolKindName[school.kind]||school.kind)+'</span></div>'+
  '<div class="principal-summary-grid">'+detail("نام مدرسه",school.name)+detail("نوع مدرسه",schoolKindName[school.kind]||school.kind)+detail("شاخه تحصیلی",school.branch||"عمومی")+detail("پایه‌ها",(school.grades||[]).join("، "))+detail("رشته‌های موجود",(school.majors||[]).join("، ")||"عمومی")+'</div></section>'+
