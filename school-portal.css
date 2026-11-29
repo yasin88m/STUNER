@@ -219,3 +219,9 @@
  border-radius:13px;
 }
 #portalRoot .portal-head>.portal-secondary{min-height:42px;padding:9px 16px}
+
+/* Prevent form controls and nested panels from overflowing their cards on every screen size. */
+#schoolPortal,#schoolPortal * ,#schoolPortal *::before,#schoolPortal *::after{box-sizing:border-box}
+#schoolPortal .portal-card,#schoolPortal .portal-form,#schoolPortal .teacher-shell,#schoolPortal .principal-shell,#schoolPortal fieldset,#schoolPortal .portal-form label{min-width:0;max-width:100%}
+#schoolPortal input,#schoolPortal select,#schoolPortal textarea,#schoolPortal button{max-width:100%}
+#schoolPortal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),#schoolPortal select,#schoolPortal textarea{box-sizing:border-box;min-width:0}
