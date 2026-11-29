@@ -5,33 +5,14 @@ const cfg=window.STUNER_SUPABASE_CONFIG||{};
 const el=document.getElementById("portalRoot"),cover=document.getElementById("schoolPortal");
 const app=document.getElementById("app"),on=document.getElementById("onboarding");
 const ready=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(cfg.url||"")&&/^(sb_publishable_|eyJ)/.test(cfg.publishableKey||"");
-const assetPromises=new Map();
-function loadScript(src){
- if(assetPromises.has(src))return assetPromises.get(src);
- const promise=new Promise((resolve,reject)=>{
-  const script=document.createElement("script");script.src=src;script.async=true;
-  script.onload=resolve;script.onerror=()=>{assetPromises.delete(src);reject(new Error("بارگذاری فایل ضروری ناموفق بود: "+src.split("/").pop()))};
-  document.head.appendChild(script);
- });
- assetPromises.set(src,promise);return promise;
-}
-function loadStyle(href){
- if(assetPromises.has(href))return assetPromises.get(href);
- const promise=new Promise((resolve,reject)=>{
-  const link=document.createElement("link");link.rel="stylesheet";link.href=href;
-  link.onload=resolve;link.onerror=()=>{assetPromises.delete(href);reject(new Error("بارگذاری استایل ناموفق بود: "+href.split("/").pop()))};
-  document.head.appendChild(link);
- });
- assetPromises.set(href,promise);return promise;
-}
-function loadAssets(scripts,styles){
- const scriptChain=scripts.reduce((chain,src)=>chain.then(()=>loadScript(src)),Promise.resolve());
- return Promise.all([scriptChain,...styles.map(loadStyle)]);
-}
+const core=window.STUNER_CORE||{};
+const loadScript=core.loadScript;
+const loadStyle=core.loadStyle;
+const loadAssets=core.loadAssets;
 const XLSX_READER="https://cdn.jsdelivr.net/npm/read-excel-file@9.3.12/bundle/read-excel-file.min.js";
 let client=null,user=null,role=["student","teacher","principal"].includes(sessionStorage.getItem("stuner.login.role"))?sessionStorage.getItem("stuner.login.role"):"student",members=[],current=null,classes=[],people=[],teacherLinks=[],subjectLinks=[],school=null,assignments=[],accountNames=[];
 let directorSection="home",directorMenu=false,viewClassId=null,weeklyDraftRows=[],weeklyDraftName="",weeklyPublishedRows=[];
-const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=core.esc||(v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])));
 
 const usernameRx=/^(?:[a-z][a-z0-9_]{3,31}|[0-9]{10})$/;
 const loginEmail=(name)=>name.trim().toLowerCase()+"@accounts.stuner.invalid";
@@ -88,7 +69,21 @@ function message(v){const x=document.getElementById("portalMessage");if(x)x.text
 function head(title){return '<div class="portal-head"><div class="portal-brand"><img src="./brand-logo.svg" alt="لوگوی استیونر"><div><strong>STUNER</strong><small>استیونر | همراه مسیر پیشرفت</small></div></div><div class="portal-head-title"><h1>'+esc(title)+'</h1></div>'+(user&&title!=="ورود به استیونر"?'<button data-action="logout" class="portal-secondary">خروج</button>':'')+'</div>'}
 function login(){
  show();current=null;
- el.innerHTML=head("ورود به استیونر")+'<section class="portal-card"><form id="loginForm" class="portal-form"><label>شناسه کاربری<input name="username" type="text" autocomplete="username" dir="ltr" required minlength="4" maxlength="32" pattern="(?:[a-z][a-z0-9_]{3,31}|[0-9]{10})" placeholder="شناسه کاربری"></label><label>رمز عبور<input name="password" type="password" autocomplete="current-password" dir="ltr" required></label><button class="portal-primary">ورود به استیونر</button></form><div class="portal-actions"><button data-action="signup">ساخت حساب مدیر مدرسه</button></div><p class="portal-note">نوع حساب شما به‌صورت خودکار و امن از اطلاعات حساب تشخیص داده می‌شود.</p><p class="portal-error" id="portalMessage" aria-live="polite"></p></section>';
+ el.innerHTML=head("ورود به استیونر")+
+ '<section class="portal-login-grid">'+
+ '<aside class="portal-login-hero">'+
+ '<span class="portal-hero-badge">دستیار هوشمند مدرسه و دانش‌آموز</span>'+
+ '<h2>برنامه‌ریزی دقیق، تمرکز عمیق و پیگیری پیشرفت تحصیلی</h2>'+
+ '<p>تکالیف کلاس، برنامه هفتگی، تایمر پومودورو، کارنامه و کتابخانه رسمی درسی همه در یک محیط یکپارچه.</p>'+
+ '<ul class="portal-feature-list"><li>تقویم و یادآوری کاملاً شمسی</li><li>همگام‌سازی لحظه‌ای با معلم و مدرسه</li><li>پشتیبانی از دانش‌آموز، معلم و مدیر</li></ul>'+
+ '</aside>'+
+ '<section class="portal-card portal-login-card">'+
+ '<div class="portal-login-card-head"><h2>ورود به حساب کاربری</h2><p>شناسه کاربری و رمز عبور خود را وارد کنید.</p></div>'+
+ '<form id="loginForm" class="portal-form"><label>شناسه کاربری<input name="username" type="text" autocomplete="username" dir="ltr" required minlength="4" maxlength="32" pattern="(?:[a-z][a-z0-9_]{3,31}|[0-9]{10})" placeholder="شناسه کاربری"></label><label>رمز عبور<input name="password" type="password" autocomplete="current-password" dir="ltr" required placeholder="••••••••"></label><button class="portal-primary">ورود به استیونر</button></form>'+
+ '<div class="portal-actions"><button data-action="signup">ساخت حساب مدیر مدرسه</button></div>'+
+ '<p class="portal-note">نوع حساب شما به‌صورت خودکار و امن از اطلاعات حساب تشخیص داده می‌شود.</p>'+
+ '<p class="portal-error" id="portalMessage" aria-live="polite"></p>'+
+ '</section></section>';
  const submit=el.querySelector("#loginForm button");if(submit)submit.disabled=!client;
 }
 function signup(){
@@ -213,7 +208,7 @@ async function enter(member){
     }).subscribe();
   }
   window.STUNER_SCHOOL_WORK?.init(client,user,member);
-  const src=document.createElement("script");src.src="./app.js?v=77";document.body.appendChild(src);return;
+  await loadAssets(["./app.js?v=78"],[]);return;
  }
  if(member.role==="teacher"){
   show();
@@ -277,13 +272,13 @@ function principalStudents(){
  const students=people.filter(p=>p.role==="student");
  return '<section class="portal-card"><div class="teacher-card-heading"><div><h2>'+principalIcon("users-round")+' فهرست دانش‌آموزان</h2><p>حساب‌ها و کلاس‌های ثبت‌شده در این مدرسه</p></div><span class="portal-kind">'+students.length+' دانش‌آموز</span></div>'+
  '<details class="principal-list-accordion"><summary>نمایش فهرست '+students.length+' دانش‌آموز</summary><div class="principal-list">'+(students.map(p=>principalPerson(p)).join("")||'<p class="teacher-empty">هنوز دانش‌آموزی ثبت نشده است.</p>')+'</div></details></section>'+
- ''+window.STUNER_SCHOOL_IMPORT.render("student")+'<details class="portal-card principal-disclosure"><summary>'+principalIcon("user-round")+' افزودن دانش‌آموز جدید '+principalIcon("plus")+'</summary><form id="newMemberForm" class="portal-form"><input type="hidden" name="role" value="student"><div class="teacher-fields-grid"><label>نام و نام خانوادگی<input name="display_name" minlength="2" maxlength="120" required></label><label>نام کاربری<input name="username" dir="ltr" minlength="4" maxlength="32" pattern="(?:[a-z][a-z0-9_]{3,31}|[0-9]{10})" placeholder="student_701" required></label></div><div class="teacher-fields-grid"><label>رمز اولیه (حداقل ۶ کاراکتر)<input type="password" name="password" minlength="6" maxlength="128" autocomplete="new-password" required></label><label>کلاس<select name="class_id" required><option value="">انتخاب کلاس</option>'+principalOptions()+'</select></label></div><button type="submit" class="portal-primary">'+principalIcon("plus")+' ایجاد حساب دانش‌آموز</button></form></details>';
+ ''+(window.STUNER_SCHOOL_IMPORT?.render?.("student")||"")+'<details class="portal-card principal-disclosure"><summary>'+principalIcon("user-round")+' افزودن دانش‌آموز جدید '+principalIcon("plus")+'</summary><form id="newMemberForm" class="portal-form"><input type="hidden" name="role" value="student"><div class="teacher-fields-grid"><label>نام و نام خانوادگی<input name="display_name" minlength="2" maxlength="120" required></label><label>نام کاربری<input name="username" dir="ltr" minlength="4" maxlength="32" pattern="(?:[a-z][a-z0-9_]{3,31}|[0-9]{10})" placeholder="student_701" required></label></div><div class="teacher-fields-grid"><label>رمز اولیه (حداقل ۶ کاراکتر)<input type="password" name="password" minlength="6" maxlength="128" autocomplete="new-password" required></label><label>کلاس<select name="class_id" required><option value="">انتخاب کلاس</option>'+principalOptions()+'</select></label></div><button type="submit" class="portal-primary">'+principalIcon("plus")+' ایجاد حساب دانش‌آموز</button></form></details>';
 }
 function principalTeachers(){
  const teachers=people.filter(p=>p.role==="teacher");
  const checkboxes=classes.map(c=>'<label class="teacher-class-option"><input type="checkbox" name="class_ids" value="'+esc(c.id)+'"><span><strong>'+esc(c.name)+'</strong><small>پایه '+esc(c.grade)+'</small></span></label>').join("");
  return '<section class="portal-card"><div class="teacher-card-heading"><div><h2>'+principalIcon("graduation-cap")+' فهرست معلمان</h2><p>مشخصات معلمان و کلاس‌های تدریس</p></div><span class="portal-kind">'+teachers.length+' معلم</span></div><div class="principal-list">'+(teachers.map(p=>principalPerson(p,true)).join("")||'<p class="teacher-empty">هنوز معلمی ثبت نشده است.</p>')+'</div></section>'+
- ''+window.STUNER_SCHOOL_IMPORT.render("teacher")+'<details class="portal-card principal-disclosure"><summary>'+principalIcon("plus")+' ساخت حساب معلم جدید</summary><form id="newMemberForm" class="portal-form"><input type="hidden" name="role" value="teacher"><div class="teacher-fields-grid"><label>نام و نام خانوادگی<input name="display_name" minlength="2" maxlength="120" required></label><label>نام کاربری<input name="username" dir="ltr" minlength="4" maxlength="32" pattern="(?:[a-z][a-z0-9_]{3,31}|[0-9]{10})" placeholder="teacher_101" required></label></div><label>رمز اولیه (حداقل ۶ کاراکتر)<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" required></label><fieldset class="teacher-fieldset"><legend>انتساب کلاس‌ها به معلم</legend><p>همه کلاس‌هایی که معلم در آن‌ها تدریس می‌کند را انتخاب کنید.</p><div class="teacher-class-checks">'+(checkboxes||'<p class="teacher-empty">کلاسی ثبت نشده است.</p>')+'</div></fieldset><button type="submit" class="portal-primary">'+principalIcon("plus")+' ایجاد حساب و انتساب کلاس‌ها</button></form></details>'+
+ ''+(window.STUNER_SCHOOL_IMPORT?.render?.("teacher")||"")+'<details class="portal-card principal-disclosure"><summary>'+principalIcon("plus")+' ساخت حساب معلم جدید</summary><form id="newMemberForm" class="portal-form"><input type="hidden" name="role" value="teacher"><div class="teacher-fields-grid"><label>نام و نام خانوادگی<input name="display_name" minlength="2" maxlength="120" required></label><label>نام کاربری<input name="username" dir="ltr" minlength="4" maxlength="32" pattern="(?:[a-z][a-z0-9_]{3,31}|[0-9]{10})" placeholder="teacher_101" required></label></div><label>رمز اولیه (حداقل ۶ کاراکتر)<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" required></label><fieldset class="teacher-fieldset"><legend>انتساب کلاس‌ها به معلم</legend><p>همه کلاس‌هایی که معلم در آن‌ها تدریس می‌کند را انتخاب کنید.</p><div class="teacher-class-checks">'+(checkboxes||'<p class="teacher-empty">کلاسی ثبت نشده است.</p>')+'</div></fieldset><button type="submit" class="portal-primary">'+principalIcon("plus")+' ایجاد حساب و انتساب کلاس‌ها</button></form></details>'+
  '<details class="portal-card principal-disclosure"><summary>'+principalIcon("school")+' دعوت معلم دارای حساب در مدرسه دیگر</summary><p class="portal-note">معلم با نام کاربری فعلی خود و کد دعوت به این مدرسه می‌پیوندد و نیازی به حساب دوم ندارد.</p><form id="inviteExistingTeacherForm" class="portal-form"><div class="teacher-fields-grid"><label>نام کاربری فعلی<input name="username" dir="ltr" pattern="(?:[a-z][a-z0-9_]{3,31}|[0-9]{10})" required></label><label>نام و نام خانوادگی<input name="display_name" minlength="2" maxlength="120" required></label></div><label>کلاس اولیه (اختیاری)<select name="class_id"><option value="">بعداً تعیین می‌کنم</option>'+principalOptions()+'</select></label><button type="submit" class="portal-primary">'+principalIcon("send")+' ایجاد کد دعوت</button></form><div id="existingTeacherInviteResult" role="status" aria-live="polite"></div></details>'+
  (teachers.length&&classes.length?'<details class="portal-card principal-disclosure"><summary>'+principalIcon("plus")+' افزودن کلاس به معلم فعلی</summary><form id="assignTeacherForm" class="portal-form"><div class="teacher-fields-grid"><label>معلم<select name="teacher_id">'+teachers.map(t=>'<option value="'+esc(t.user_id)+'">'+esc(t.display_name)+'</option>').join("")+'</select></label><label>کلاس<select name="class_id">'+principalOptions()+'</select></label></div><button class="portal-primary" type="submit">ثبت انتساب کلاس</button></form></details>':"");
 }
@@ -315,11 +310,11 @@ function weeklyPreviewMarkup(rows){
  if(!rows.length)return '<p class="teacher-empty">هنوز فایلی برای بررسی انتخاب نشده است.</p>';
  const groups=new Set(rows.map(r=>r.class_id));
  return '<div class="teacher-stats"><div><span>کلاس‌های شناسایی‌شده</span><strong>'+groups.size+'</strong></div><div><span>جلسه‌های برنامه</span><strong>'+rows.length+'</strong></div></div>'+
- '<div class="principal-list">'+rows.slice(0,30).map(r=>'<div class="teacher-work-row"><span class="teacher-work-icon">'+principalIcon("calendar-clock")+'</span><div><strong>'+esc(r.subject)+'</strong><small>'+esc(principalClass(r.class_id)?.name||"کلاس نامشخص")+' · '+weeklyDays[r.weekday]+' · '+r.start_time+' تا '+r.end_time+'</small><small>'+esc([r.teacher_name,r.room].filter(Boolean).join(" · "))+'</small></div></div>').join("")+'</div>'+
+ '<div class="principal-list">'+rows.slice(0,30).map(r=>'<div class="teacher-work-row"><span class="teacher-work-icon">'+principalIcon("calendar-clock")+'</span><div><strong>'+esc(r.subject)+'</strong><small>'+esc(principalClass(r.class_id)?.name||"کلاس نامشخص")+' · '+esc(weeklyDays[r.weekday]||"—")+' · '+esc(r.start_time)+' تا '+esc(r.end_time)+'</small><small>'+esc([r.teacher_name,r.room].filter(Boolean).join(" · "))+'</small></div></div>').join("")+'</div>'+
  (rows.length>30?'<p class="portal-note">۳۰ ردیف اول از '+rows.length+' ردیف نمایش داده شده است.</p>':"");
 }
 function principalWeeklySchedule(){
- const current=weeklyPublishedRows.length?'<section class="portal-card"><div class="teacher-card-heading"><div><h2>برنامه منتشرشده فعلی</h2><p>'+weeklyPublishedRows.length+' جلسه ثبت‌شده برای کلاس‌های مدرسه</p></div></div><div class="principal-list">'+weeklyPublishedRows.slice(0,12).map(r=>'<div class="teacher-work-row"><div><strong>'+esc(r.subject)+'</strong><small>'+esc(principalClass(r.class_id)?.name||"کلاس")+' · '+weeklyDays[r.weekday]+' · '+String(r.start_time).slice(0,5)+' تا '+String(r.end_time).slice(0,5)+'</small></div></div>').join("")+'</div></section>':'<section class="portal-card"><p class="teacher-empty">هنوز برنامه هفتگی برای مدرسه منتشر نشده است.</p></section>';
+ const current=weeklyPublishedRows.length?'<section class="portal-card"><div class="teacher-card-heading"><div><h2>برنامه منتشرشده فعلی</h2><p>'+weeklyPublishedRows.length+' جلسه ثبت‌شده برای کلاس‌های مدرسه</p></div></div><div class="principal-list">'+weeklyPublishedRows.slice(0,12).map(r=>'<div class="teacher-work-row"><div><strong>'+esc(r.subject)+'</strong><small>'+esc(principalClass(r.class_id)?.name||"کلاس")+' · '+esc(weeklyDays[r.weekday]||"—")+' · '+esc(String(r.start_time).slice(0,5))+' تا '+esc(String(r.end_time).slice(0,5))+'</small></div></div>').join("")+'</div></section>':'<section class="portal-card"><p class="teacher-empty">هنوز برنامه هفتگی برای مدرسه منتشر نشده است.</p></section>';
  return '<section class="portal-card"><div class="teacher-card-heading"><div><h2>'+principalIcon("calendar-days")+' مدیریت برنامه هفتگی</h2><p>یک فایل اکسل شامل برنامه همه کلاس‌ها بارگذاری کن؛ پس از بررسی، برای تمام کلاس‌ها منتشر می‌شود.</p></div></div>'+
  '<label class="school-import-file"><i data-lucide="file-spreadsheet"></i><span>انتخاب فایل Excel برنامه همه کلاس‌ها</span><input type="file" id="weeklyScheduleFile" accept=".xlsx,.xls"></label>'+
  '<p class="portal-note">ستون‌های فایل باید شامل نام کلاس، روز، ساعت شروع، ساعت پایان و درس باشند. نام دبیر و مکان اختیاری است. نام کلاس‌ها باید با کلاس‌های ثبت‌شده در STUNER مطابقت داشته باشد.</p>'+
@@ -353,7 +348,7 @@ async function publishWeeklySchedule(){
 
 function principalWork(){
  return '<section class="portal-card"><div class="teacher-card-heading"><div><h2>'+principalIcon("notebook-tabs")+' تکالیف و امتحانات مدرسه</h2><p>فهرست فعالیت‌هایی که معلمان برای کلاس‌ها ثبت کرده‌اند</p></div><span class="portal-kind">'+assignments.length+' فعالیت</span></div>'+
- (assignments.map(a=>'<div class="teacher-work-row"><span class="teacher-work-icon">'+principalIcon(a.kind==="exam"?"graduation-cap":"clipboard-check")+'</span><div><strong>'+esc(a.title)+'</strong><small>'+esc(a.kind==="exam"?"امتحان":"تکلیف")+' · '+esc(a.subject)+' · '+esc(principalClass(a.class_id)?.name||"—")+'</small></div><span class="teacher-work-date">'+esc(window.STUNER_JALALI?.formatted(a.due_date)||a.due_date)+'</span></div>').join("")||'<p class="teacher-empty">هنوز تکلیف یا امتحانی برای مدرسه ثبت نشده است.</p>')+'</section>';
+ (assignments.map(a=>{const kindLabel=a.kind==="exam"?"امتحان":a.kind==="project"?"پروژه":"تکلیف",kindIcon=a.kind==="exam"?"graduation-cap":a.kind==="project"?"file-text":"clipboard-check";return '<div class="teacher-work-row"><span class="teacher-work-icon">'+principalIcon(kindIcon)+'</span><div><strong>'+esc(a.title)+'</strong><small>'+kindLabel+' · '+esc(a.subject)+' · '+esc(principalClass(a.class_id)?.name||"—")+'</small></div><span class="teacher-work-date">'+esc(window.STUNER_JALALI?.formatted(a.due_date)||a.due_date)+'</span></div>';}).join("")||'<p class="teacher-empty">هنوز تکلیف یا امتحانی برای مدرسه ثبت نشده است.</p>')+'</section>';
 }
 function principalAnnouncements(){
  const singleOptions=classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+' · پایه '+esc(c.grade)+'</option>').join("");

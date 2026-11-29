@@ -1,6 +1,24 @@
 /* STUNER PWA: fresh pages/scripts/styles online, reliable cached fallback offline. */
-const CACHE="stuner-static-v102";
-const FILES=["./","./index.html","./school-portal.css","./supabase-config.js","./school-portal.js","./manifest.webmanifest","./icon.svg","./brand-logo.svg"];
+const CACHE="stuner-static-v103";
+const FILES=[
+ "./",
+ "./index.html",
+ "./school-portal.css",
+ "./stuner-glass.css",
+ "./styles.css",
+ "./supabase-config.js",
+ "./stuner-core.js",
+ "./school-portal.js",
+ "./stuner-icons.js",
+ "./stuner-jalali.js",
+ "./student-cloud.js",
+ "./school-work.js",
+ "./curriculum.js",
+ "./app.js",
+ "./manifest.webmanifest",
+ "./icon.svg",
+ "./brand-logo.svg"
+];
 self.addEventListener("install",event=>{
  event.waitUntil(
   caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())

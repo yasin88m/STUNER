@@ -83,5 +83,5 @@ function handleClick(e){
  if(day){const target=day.closest("[data-jalali-field]");if(target){setDate(target,day.dataset.pickerDate);return true}}
  return false;
 }
-window.STUNER_JALALI={today,field,setDate,move,handleClick,formatted,monthStartISO,monthEndISO,pickerMarkup};
+window.STUNER_JALALI={today,field,setDate,move,handleClick,formatted,monthStartISO,monthEndISO,pickerMarkup,persianParts};
 })();
