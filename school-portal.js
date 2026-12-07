@@ -17,6 +17,16 @@ let directorSection="home",directorMenu=false,directorHomeMenu=false,viewClassId
  function installPrincipalBack(){if(principalBackInstalled)return;principalBackInstalled=true;try{history.replaceState(principalSnapshot(),"",location.href)}catch{}window.addEventListener("popstate",event=>{if(event.state?.stunerPrincipal){directorSection=event.state.section||"home";viewClassId=event.state.classId||null;directorMenu=false;dashboard();if(directorSection==="home"&&!viewClassId){try{history.pushState(principalSnapshot(),"",location.href)}catch{}}}else{directorSection="home";viewClassId=null;directorMenu=false;dashboard();try{history.pushState(principalSnapshot(),"",location.href)}catch{}}});}
 const esc=core.esc||(v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])));
 
+function principalDate(value){
+ if(!value)return "—";
+ const raw=String(value),match=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+ const date=match?new Date(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3]),12)):new Date(raw);
+ if(Number.isNaN(date.getTime()))return raw;
+ try{return new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Tehran"}).format(date);}
+ catch{return raw;}
+}
+
+
 const usernameRx=/^(?:[a-z][a-z0-9_]{3,31}|[0-9]{10})$/;
 const loginEmail=(name)=>name.trim().toLowerCase()+"@accounts.stuner.invalid";
 async function provision(payload,authenticated=false){
@@ -359,7 +369,7 @@ async function publishWeeklySchedule(){
 function principalWork(){
  return '<section class="portal-card"><div class="teacher-card-heading"><div><h2>'+principalIcon("notebook-tabs")+' تکالیف و امتحانات مدرسه</h2><p>فهرست فعالیت‌هایی که معلمان برای کلاس‌ها ثبت کرده‌اند</p></div><span class="portal-kind">'+assignments.length+' فعالیت</span></div>'+
  '<label class="portal-menu-search principal-work-search"><i data-lucide="search"></i><input type="search" data-work-search placeholder="جست‌وجوی عنوان، درس یا کلاس..." autocomplete="off" aria-label="جست‌وجو در تکالیف و امتحانات"></label>'+
- '<div data-work-list>'+(assignments.map(a=>{const kindLabel=a.kind==="exam"?"امتحان":a.kind==="project"?"پروژه":"تکلیف",kindIcon=a.kind==="exam"?"graduation-cap":a.kind==="project"?"file-text":"clipboard-check";return '<div class="teacher-work-row" data-work-row><span class="teacher-work-icon">'+principalIcon(kindIcon)+'</span><div><strong>'+esc(a.title)+'</strong><small>'+kindLabel+' · '+esc(a.subject)+' · '+esc(principalClass(a.class_id)?.name||"—")+'</small></div><span class="teacher-work-date">'+esc(window.STUNER_JALALI?.formatted(a.due_date)||a.due_date)+'</span></div>';}).join("")||'<p class="teacher-empty">هنوز تکلیف یا امتحانی برای مدرسه ثبت نشده است.</p>')+'<p class="teacher-empty" data-work-no-results hidden>فعالیتی با این عبارت پیدا نشد.</p></div></section>';
+ '<div data-work-list>'+(assignments.map(a=>{const kindLabel=a.kind==="exam"?"امتحان":a.kind==="project"?"پروژه":"تکلیف",kindIcon=a.kind==="exam"?"graduation-cap":a.kind==="project"?"file-text":"clipboard-check";return '<div class="teacher-work-row" data-work-row><span class="teacher-work-icon">'+principalIcon(kindIcon)+'</span><div><strong>'+esc(a.title)+'</strong><small>'+kindLabel+' · '+esc(a.subject)+' · '+esc(principalClass(a.class_id)?.name||"—")+'</small></div><span class="teacher-work-date">'+esc(principalDate(a.due_date))+'</span></div>';}).join("")||'<p class="teacher-empty">هنوز تکلیف یا امتحانی برای مدرسه ثبت نشده است.</p>')+'<p class="teacher-empty" data-work-no-results hidden>فعالیتی با این عبارت پیدا نشد.</p></div></section>';
 }
 function principalAnnouncements(){
  const singleOptions=classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+' · پایه '+esc(c.grade)+'</option>').join("");
