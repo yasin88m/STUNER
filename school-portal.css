@@ -281,3 +281,32 @@
 .principal-home-dropdown button:hover,.principal-home-dropdown button:focus-visible{background:#e8f4ec;outline:none}
 .principal-home-dropdown .stuner-icon{width:17px;height:17px;flex:0 0 auto}
 @media(max-width:520px){.principal-home-button{width:42px;height:42px;border-radius:13px}.principal-home-dropdown{width:176px;top:calc(100% + 7px)}.principal-home-dropdown button{min-height:38px;font-size:12.5px}}
+
+
+/* Announcement audience: two compact class cards per row */
+#portalRoot .principal-announcement-class-list{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+}
+#portalRoot .principal-announcement-class{
+ min-width:0;
+ min-height:82px;
+ box-sizing:border-box;
+ padding:12px 10px;
+ align-items:center;
+ gap:8px;
+ border-radius:14px;
+}
+#portalRoot .principal-announcement-class span{
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+#portalRoot .principal-announcement-class strong{
+ font-size:13px;
+ line-height:1.55;
+}
+#portalRoot .principal-announcement-class small{
+ font-size:11px;
+ line-height:1.5;
+}
