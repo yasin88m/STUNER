@@ -11,7 +11,7 @@ const loadStyle=core.loadStyle;
 const loadAssets=core.loadAssets;
 const XLSX_READER="https://cdn.jsdelivr.net/npm/read-excel-file@9.3.12/bundle/read-excel-file.min.js";
 let client=null,user=null,role=["student","teacher","principal"].includes(sessionStorage.getItem("stuner.login.role"))?sessionStorage.getItem("stuner.login.role"):"student",members=[],current=null,classes=[],people=[],teacherLinks=[],subjectLinks=[],school=null,assignments=[],accountNames=[];
-let directorSection="home",directorMenu=false,viewClassId=null,weeklyDraftRows=[],weeklyDraftName="",weeklyPublishedRows=[],principalBackInstalled=false;
+let directorSection="home",directorMenu=false,directorHomeMenu=false,viewClassId=null,weeklyDraftRows=[],weeklyDraftName="",weeklyPublishedRows=[],principalBackInstalled=false;
  function principalSnapshot(){return {stunerPrincipal:true,section:directorSection,classId:viewClassId};}
  function pushPrincipalSnapshot(){try{history.pushState(principalSnapshot(),"",location.href)}catch{}}
  function installPrincipalBack(){if(principalBackInstalled)return;principalBackInstalled=true;try{history.replaceState(principalSnapshot(),"",location.href)}catch{}window.addEventListener("popstate",event=>{if(event.state?.stunerPrincipal){directorSection=event.state.section||"home";viewClassId=event.state.classId||null;directorMenu=false;dashboard();if(directorSection==="home"&&!viewClassId){try{history.pushState(principalSnapshot(),"",location.href)}catch{}}}else{directorSection="home";viewClassId=null;directorMenu=false;dashboard();try{history.pushState(principalSnapshot(),"",location.href)}catch{}}});}
@@ -83,7 +83,7 @@ function login(){
  '<section class="portal-card portal-login-card">'+
  '<div class="portal-login-card-head"><h2>ورود به حساب کاربری</h2><p>شناسه کاربری و رمز عبور خود را وارد کنید.</p></div>'+
  '<form id="loginForm" class="portal-form"><label>شناسه کاربری<input name="username" type="text" autocomplete="username" dir="ltr" required minlength="4" maxlength="32" pattern="(?:[a-z][a-z0-9_]{3,31}|[0-9]{10})" placeholder="شناسه کاربری"></label><label>رمز عبور<input name="password" type="password" autocomplete="current-password" dir="ltr" required placeholder="••••••••"></label><button class="portal-primary">ورود به استیونر</button></form>'+
- '<div class="portal-actions"><button data-action="signup">ساخت حساب مدیر مدرسه</button></div>'+
+ '',
  '<p class="portal-note">نوع حساب شما به‌صورت خودکار و امن از اطلاعات حساب تشخیص داده می‌شود.</p>'+
  '<p class="portal-error" id="portalMessage" aria-live="polite"></p>'+
  '</section></section>';
@@ -391,14 +391,14 @@ function principalDeleteSchool(){
  '<label class="school-delete-ack"><input name="ack" type="checkbox" value="yes" required><span>می‌دانم این حذف دائمی است و امکان بازگشت ندارد.</span></label>'+
  '<button type="submit" class="school-delete-button">'+principalIcon("trash-2")+' حذف قطعی این هنرستان</button></form></details>';
 }
-function principalDatabase(){return window.STUNER_SCHOOL_DB_IMPORT?.render?.()||'<p>بخش ورود پایگاه داده بارگذاری نشد؛ صفحه را تازه‌سازی کنید.</p>';}
+function principalProfile(){const display=user?.user_metadata?.display_name||user?.user_metadata?.full_name||"مدیر مدرسه";return '<section class="portal-card principal-profile-card"><div class="teacher-card-heading"><div><h2>'+principalIcon("user-round")+' پروفایل مدیر</h2><p>اطلاعات حساب و مدرسه فعال</p></div></div><div class="principal-summary-grid"><div class="principal-summary-item"><small>نام نمایشی</small><strong>'+esc(display)+'</strong></div><div class="principal-summary-item"><small>نام کاربری</small><strong dir="ltr">'+esc(principalUsername(user?.id)||"—")+'</strong></div><div class="principal-summary-item"><small>نقش</small><strong>مدیر مدرسه</strong></div><div class="principal-summary-item"><small>مدرسه فعال</small><strong>'+esc(school?.name||"—")+'</strong></div></div><button type="button" class="portal-secondary" data-principal-home-page="security">'+principalIcon("shield-check")+' مدیریت رمز عبور</button></section>';}\nfunction principalDatabase(){return window.STUNER_SCHOOL_DB_IMPORT?.render?.()||'<p>بخش ورود پایگاه داده بارگذاری نشد؛ صفحه را تازه‌سازی کنید.</p>';}
 function dashboard(){installPrincipalBack();show();directorUi()}
 function directorUi(){
- const views={home:principalSummary,students:principalStudents,teachers:principalTeachers,classes:principalClasses,database:principalDatabase,work:principalWork,weekly:principalWeeklySchedule,announcements:principalAnnouncements,security:principalSecurity};
+ const views={home:principalSummary,profile:principalProfile,students:principalStudents,teachers:principalTeachers,classes:principalClasses,database:principalDatabase,work:principalWork,weekly:principalWeeklySchedule,announcements:principalAnnouncements,security:principalSecurity};
  if(!views[directorSection])directorSection="home";
- const title=principalNav.find(x=>x[0]===directorSection)?.[1]||"داشبورد";
- const drawer=directorMenu?'<div class="portal-director-nav"><button class="portal-nav-scrim" type="button" data-director-action="close" aria-label="بستن منو"></button><nav class="portal-nav-menu" aria-label="منوی مدیریت مدرسه"><div class="portal-nav-title"><strong>'+principalIcon("school")+' '+esc(school.name)+'</strong><button type="button" data-director-action="close" aria-label="بستن">×</button></div><label class="portal-menu-search"><i data-lucide="search"></i><input type="search" data-portal-menu-search placeholder="جست‌وجو در بخش‌ها..." autocomplete="off" aria-label="جست‌وجو در منوی مدیر"></label>'+principalNav.map(x=>'<button type="button" data-director-page="'+x[0]+'" class="'+(directorSection===x[0]?"active":"")+'">'+principalIcon(x[2])+' '+x[1]+'</button>').join("")+'<button data-action="picker">'+principalIcon("repeat")+' تغییر مدرسه</button><button data-action="logout">'+principalIcon("log-out")+' خروج از حساب</button></nav></div>':"";
- el.innerHTML='<div class="teacher-shell principal-shell"><header class="teacher-appbar"><button type="button" class="portal-hamburger" data-director-action="menu" aria-label="منوی مدیر مدرسه" aria-expanded="'+directorMenu+'">'+principalIcon("menu")+'</button><div class="teacher-page-title"><small>STUNER · پنل مدیر مدرسه</small><h1>'+esc(title)+'</h1></div><span class="teacher-appbar-school">'+principalIcon("school")+' '+esc(school.name)+'</span></header>'+drawer+'<main class="teacher-page principal-page">'+views[directorSection]()+'<p id="portalMessage" class="portal-error" role="status" aria-live="polite"></p></main></div>';
+ const title=school?.name||"مدرسه";
+ const homeMenu=directorHomeMenu?'<div class="principal-home-dropdown" role="menu"><button type="button" data-principal-home-page="profile">'+principalIcon("user-round")+' پروفایل</button><button type="button" data-principal-home-page="security">'+principalIcon("shield-check")+' مدیریت رمز عبور</button><button type="button" data-action="picker">'+principalIcon("repeat")+' تغییر مدرسه</button><button type="button" data-action="logout">'+principalIcon("log-out")+' خروج از حساب</button></div>':"";\n const drawer=directorMenu?'<div class="portal-director-nav"><button class="portal-nav-scrim" type="button" data-director-action="close" aria-label="بستن منو"></button><nav class="portal-nav-menu" aria-label="منوی مدیریت مدرسه"><div class="portal-nav-title"><strong>'+principalIcon("school")+' '+esc(school.name)+'</strong><button type="button" data-director-action="close" aria-label="بستن">×</button></div><label class="portal-menu-search"><i data-lucide="search"></i><input type="search" data-portal-menu-search placeholder="جست‌وجو در بخش‌ها..." autocomplete="off" aria-label="جست‌وجو در منوی مدیر"></label>'+principalNav.map(x=>'<button type="button" data-director-page="'+x[0]+'" class="'+(directorSection===x[0]?"active":"")+'">'+principalIcon(x[2])+' '+x[1]+'</button>').join("")+'<button data-action="picker">'+principalIcon("repeat")+' تغییر مدرسه</button><button data-action="logout">'+principalIcon("log-out")+' خروج از حساب</button></nav></div>':"";
+ el.innerHTML='<div class="teacher-shell principal-shell"><header class="teacher-appbar"><button type="button" class="portal-hamburger" data-director-action="menu" aria-label="منوی مدیر مدرسه" aria-expanded="'+directorMenu+'">'+principalIcon("menu")+'</button><div class="teacher-page-title"><small>STUNER · پنل مدیر مدرسه</small><h1>'+esc(title)+'</h1></div><div class="principal-home-menu-wrap"><button type="button" class="principal-home-button" data-director-action="home-menu" aria-label="باز کردن منوی حساب" aria-expanded="'+directorHomeMenu+'">'+principalIcon("house") +'</button>'+homeMenu+'</div></header>'+drawer+'<main class="teacher-page principal-page">'+views[directorSection]()+'<p id="portalMessage" class="portal-error" role="status" aria-live="polite"></p></main></div>';
  window.STUNER_SCHOOL_DB_IMPORT?.configure({
    client,school,classes,
    known:people.map(p=>accountNames.find(a=>a.user_id===p.user_id)?.username).filter(Boolean),
@@ -569,7 +569,7 @@ el.addEventListener("click",async e=>{
   const c=e.target.closest("[data-class-detail]");if(c){pushPrincipalSnapshot();viewClassId=c.dataset.classDetail;directorSection="classes";dashboard();return}
   if(e.target.closest("[data-class-back]")){pushPrincipalSnapshot();viewClassId=null;dashboard();return}
   const ui=e.target.closest("[data-director-action]")?.dataset.directorAction;
-  if(ui==="menu"||ui==="close"){directorMenu=ui==="menu"?!directorMenu:false;dashboard();return}
+  if(ui==="menu"||ui==="close"){directorMenu=ui==="menu"?!directorMenu:false;directorHomeMenu=false;dashboard();return}\n  if(ui==="home-menu"){directorHomeMenu=!directorHomeMenu;directorMenu=false;dashboard();return}\n  const homePage=e.target.closest("[data-principal-home-page]")?.dataset.principalHomePage;if(homePage){directorSection=homePage;directorHomeMenu=false;directorMenu=false;dashboard();return}
  const s=e.target.closest("[data-school]");if(s){const m=members.find(x=>x.school_id===s.dataset.school&&x.role===role);if(m)try{await enter(m)}catch(ex){message(ex.message)}return}
 
  if(e.target.closest("[data-weekly-publish]")){await publishWeeklySchedule();return}
@@ -583,9 +583,9 @@ el.addEventListener("click",async e=>{
   await enter(current);message("مورد حذف شد.");return;
  }
  const a=e.target.closest("[data-action]")?.dataset.action;
- if(a==="logout"){await client.auth.signOut();location.reload()}
+ if(a==="logout"){directorHomeMenu=false;await client.auth.signOut();location.reload()}
  if(a==="signup")signup();if(a==="back")login();
- if(a==="create"){pushPrincipalSnapshot();newSchool()}if(a==="picker"){pushPrincipalSnapshot();directorMenu=false;viewClassId=null;directorSection="home";picker()}
+ if(a==="create"){pushPrincipalSnapshot();newSchool()}if(a==="picker"){pushPrincipalSnapshot();directorMenu=false;directorHomeMenu=false;viewClassId=null;directorSection="home";picker()}
 });
 el.addEventListener("change",e=>{
  if(e.target.id==="weeklyScheduleFile"){const file=e.target.files?.[0];if(file)loadWeeklyWorkbook(file);return}
