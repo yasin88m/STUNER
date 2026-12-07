@@ -83,7 +83,6 @@ function login(){
  '<section class="portal-card portal-login-card">'+
  '<div class="portal-login-card-head"><h2>ورود به حساب کاربری</h2><p>شناسه کاربری و رمز عبور خود را وارد کنید.</p></div>'+
  '<form id="loginForm" class="portal-form"><label>شناسه کاربری<input name="username" type="text" autocomplete="username" dir="ltr" required minlength="4" maxlength="32" pattern="(?:[a-z][a-z0-9_]{3,31}|[0-9]{10})" placeholder="شناسه کاربری"></label><label>رمز عبور<input name="password" type="password" autocomplete="current-password" dir="ltr" required placeholder="••••••••"></label><button class="portal-primary">ورود به استیونر</button></form>'+
- '',
  '<p class="portal-note">نوع حساب شما به‌صورت خودکار و امن از اطلاعات حساب تشخیص داده می‌شود.</p>'+
  '<p class="portal-error" id="portalMessage" aria-live="polite"></p>'+
  '</section></section>';
