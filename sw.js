@@ -1,5 +1,5 @@
 /* STUNER PWA: fresh pages/scripts/styles online, reliable cached fallback offline. */
-const CACHE="stuner-static-v109";
+const CACHE="stuner-static-v110";
 const FILES=[
  "./",
  "./index.html",
