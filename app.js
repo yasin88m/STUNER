@@ -600,6 +600,7 @@ function closeNotifications(){
 }
 function openModal(title,body){$("#modalRoot").innerHTML=`<div class="modal-backdrop" data-modal-backdrop><section class="modal-card" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><h2>${esc(title)}</h2><button class="close-button" data-close-modal aria-label="بستن">×</button></div>${body}</section></div>`;let f=$("input,select,textarea",$("#modalRoot"));if(f)setTimeout(()=>f.focus(),50)}
 function closeModal(){$("#modalRoot").innerHTML=""}
+document.addEventListener("input",e=>{if(e.target.id!=="studentNavSearch")return;const q=e.target.value.trim().toLocaleLowerCase("fa");document.querySelectorAll(".sidebar .side-nav .nav-item").forEach(item=>{item.hidden=!item.textContent.toLocaleLowerCase("fa").includes(q)});});
 document.addEventListener("keydown",e=>{
  if(e.key==="Escape"){
   if($("#modalRoot")?.innerHTML.trim()){closeModal();return}
