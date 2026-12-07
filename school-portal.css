@@ -260,3 +260,13 @@
   .portal-login-hero{padding:20px 18px}
   .portal-login-hero h2{font-size:18px}
 }
+
+
+/* Search field shared by student, teacher and manager navigation */
+.portal-menu-search{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;border:1px solid #dcebe1;border-radius:12px;background:#f7fbf8;color:#6b8a78;margin:0 2px 8px;box-sizing:border-box}
+.portal-menu-search>.stuner-icon{width:17px;height:17px;flex:0 0 auto}
+.portal-menu-search input{width:100%;min-width:0;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#214b36;font:inherit;font-size:12px;padding:9px 0!important;min-height:40px!important}
+.portal-menu-search input::placeholder{color:#8aa394}
+.portal-nav-menu>[hidden],.side-nav>[hidden]{display:none!important}
+.student-menu-search{margin:0 8px 12px}
+.student-menu-search input{font-size:12px}
