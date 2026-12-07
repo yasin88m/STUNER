@@ -271,4 +271,13 @@
 .student-menu-search{margin:0 8px 12px}
 .student-menu-search input{font-size:12px}
 
-/* Compact account/home menu in the school manager header */\n.principal-home-menu-wrap{position:relative;display:flex;align-items:center;flex:0 0 auto}\n.principal-home-button{width:46px;height:46px;border:1px solid #dcebe1;border-radius:15px;background:#eaf6ef;color:#176247;display:grid;place-items:center;cursor:pointer}\n.principal-home-button .stuner-icon{width:22px;height:22px}\n.principal-home-dropdown{position:absolute;z-index:80;top:calc(100% + 9px);left:0;width:190px;padding:7px;border:1px solid #dcebe1;border-radius:15px;background:#fff;box-shadow:0 14px 36px rgba(13,73,55,.16);display:grid;gap:3px}\n.principal-home-dropdown button{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:10px;background:transparent;color:#244b39;padding:11px 10px;text-align:right;font:inherit;font-size:13px;font-weight:700;cursor:pointer}\n.principal-home-dropdown button:hover{background:#edf7f1}\n.principal-home-dropdown .stuner-icon{width:18px;height:18px}\n@media(max-width:520px){.principal-home-button{width:42px;height:42px;border-radius:13px}.principal-home-dropdown{width:176px}}\n
+/* Compact account/home menu in the school manager header */
+.principal-home-menu-wrap{position:relative;display:flex;align-items:center;flex:0 0 auto}
+.principal-home-button{width:44px;height:44px;border:1px solid #d5e9dd;border-radius:14px;background:#e8f4ec;color:#176247;display:grid;place-items:center;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.principal-home-button:active{transform:scale(.97)}
+.principal-home-button .stuner-icon{width:21px;height:21px}
+.principal-home-dropdown{position:absolute;z-index:100;top:calc(100% + 8px);left:0;width:184px;padding:6px;border:1px solid #d8e9df;border-radius:14px;background:#fafffb;box-shadow:0 10px 26px rgba(13,73,55,.14);display:grid;gap:3px}
+.principal-home-dropdown button{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;border:0;border-radius:10px;background:transparent;color:#205b43;padding:9px 10px;text-align:right;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.principal-home-dropdown button:hover,.principal-home-dropdown button:focus-visible{background:#e8f4ec;outline:none}
+.principal-home-dropdown .stuner-icon{width:17px;height:17px;flex:0 0 auto}
+@media(max-width:520px){.principal-home-button{width:42px;height:42px;border-radius:13px}.principal-home-dropdown{width:176px;top:calc(100% + 7px)}.principal-home-dropdown button{min-height:38px;font-size:12.5px}}
