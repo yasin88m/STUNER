@@ -428,7 +428,7 @@ window.STUNER_TEACHER_UI={
    window.__stunerTeacherFocusRefresh=true;
    window.addEventListener("focus",()=>{if(state.root&&state.page==="work")refresh().catch(()=>{})});
   }
-  if(!root.dataset.teacherEvents){root.dataset.teacherEvents="1";root.addEventListener("click",onClick);root.addEventListener("change",onChange);root.addEventListener("submit",onSubmit)}
+  if(!root.dataset.teacherEvents){root.dataset.teacherEvents="1";root.addEventListener("click",onClick);root.addEventListener("input",e=>{const input=e.target.closest("[data-portal-menu-search]");if(!input)return;const q=input.value.trim().toLocaleLowerCase("fa");root.querySelectorAll(".portal-nav-menu>[data-teacher-page]").forEach(item=>{item.hidden=!item.textContent.toLocaleLowerCase("fa").includes(q)});});root.addEventListener("change",onChange);root.addEventListener("submit",onSubmit)}
   try{await load();render();state.pollTimer=setInterval(async()=>{if(document.visibilityState==="hidden"||!state.root)return;try{await load();if(state.submissionChangesDetected&&(state.page==="home"||state.page==="work"))render()}catch(err){console.warn("دریافت اعلان تحویل پروژه ناموفق بود:",err)}},25000)}catch(err){root.innerHTML='<section class="portal-card"><h2>اشکال در دریافت اطلاعات مدارس</h2><p>'+esc(err.message)+'</p><button class="portal-secondary" data-action="picker">بازگشت</button></section>'}
  },
  refresh
