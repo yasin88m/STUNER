@@ -497,3 +497,60 @@ body{
 @media(max-width:560px){
   .teacher-create-switcher{grid-template-columns:1fr}
 }
+
+
+/* Principal school classes: compact two-column cards */
+#portalRoot .teacher-class-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+ align-items:stretch;
+}
+#portalRoot .teacher-class-card{
+ min-width:0;
+ min-height:176px;
+ padding:14px 10px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:flex-start;
+ gap:9px;
+ text-align:center;
+}
+#portalRoot .teacher-class-card .teacher-school-icon{
+ width:46px;
+ height:46px;
+ display:grid;
+ place-items:center;
+ flex:0 0 auto;
+ border-radius:14px;
+ background:var(--mint-100,#eaf7ef);
+ color:var(--green-700,#187b56);
+}
+#portalRoot .teacher-class-card strong{
+ display:block;
+ max-width:100%;
+ font-size:14px;
+ line-height:1.6;
+ overflow-wrap:anywhere;
+}
+#portalRoot .teacher-class-card small{
+ display:block;
+ font-size:11px;
+ line-height:1.7;
+ color:var(--portal-muted,#627c6e);
+}
+#portalRoot .teacher-class-card>span:last-child{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
+ margin-top:auto;
+ font-size:11px;
+ font-weight:800;
+ color:var(--green-700,#187b56);
+}
+#portalRoot .principal-class-search{width:100%;margin-bottom:2px}
+@media(min-width:700px){
+ #portalRoot .teacher-class-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
