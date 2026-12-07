@@ -11,7 +11,10 @@ const loadStyle=core.loadStyle;
 const loadAssets=core.loadAssets;
 const XLSX_READER="https://cdn.jsdelivr.net/npm/read-excel-file@9.3.12/bundle/read-excel-file.min.js";
 let client=null,user=null,role=["student","teacher","principal"].includes(sessionStorage.getItem("stuner.login.role"))?sessionStorage.getItem("stuner.login.role"):"student",members=[],current=null,classes=[],people=[],teacherLinks=[],subjectLinks=[],school=null,assignments=[],accountNames=[];
-let directorSection="home",directorMenu=false,viewClassId=null,weeklyDraftRows=[],weeklyDraftName="",weeklyPublishedRows=[];
+let directorSection="home",directorMenu=false,viewClassId=null,weeklyDraftRows=[],weeklyDraftName="",weeklyPublishedRows=[],principalBackInstalled=false;
+ function principalSnapshot(){return {stunerPrincipal:true,section:directorSection,classId:viewClassId};}
+ function pushPrincipalSnapshot(){try{history.pushState(principalSnapshot(),"",location.href)}catch{}}
+ function installPrincipalBack(){if(principalBackInstalled)return;principalBackInstalled=true;try{history.replaceState(principalSnapshot(),"",location.href)}catch{}window.addEventListener("popstate",event=>{if(event.state?.stunerPrincipal){directorSection=event.state.section||"home";viewClassId=event.state.classId||null;directorMenu=false;dashboard();if(directorSection==="home"&&!viewClassId){try{history.pushState(principalSnapshot(),"",location.href)}catch{}}}else{directorSection="home";viewClassId=null;directorMenu=false;dashboard();try{history.pushState(principalSnapshot(),"",location.href)}catch{}}});}
 const esc=core.esc||(v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])));
 
 const usernameRx=/^(?:[a-z][a-z0-9_]{3,31}|[0-9]{10})$/;
@@ -389,7 +392,7 @@ function principalDeleteSchool(){
  '<button type="submit" class="school-delete-button">'+principalIcon("trash-2")+' حذف قطعی این هنرستان</button></form></details>';
 }
 function principalDatabase(){return window.STUNER_SCHOOL_DB_IMPORT?.render?.()||'<p>بخش ورود پایگاه داده بارگذاری نشد؛ صفحه را تازه‌سازی کنید.</p>';}
-function dashboard(){show();directorUi()}
+function dashboard(){installPrincipalBack();show();directorUi()}
 function directorUi(){
  const views={home:principalSummary,students:principalStudents,teachers:principalTeachers,classes:principalClasses,database:principalDatabase,work:principalWork,weekly:principalWeeklySchedule,announcements:principalAnnouncements,security:principalSecurity};
  if(!views[directorSection])directorSection="home";
@@ -561,9 +564,9 @@ async function handle(form){
  }catch(e){message(e.message||"خطا در ثبت اطلاعات")}
 }
 el.addEventListener("click",async e=>{
-  const nav=e.target.closest("[data-director-page]");if(nav){directorSection=nav.dataset.directorPage;viewClassId=null;directorMenu=false;dashboard();return}
-  const c=e.target.closest("[data-class-detail]");if(c){viewClassId=c.dataset.classDetail;directorSection="classes";dashboard();return}
-  if(e.target.closest("[data-class-back]")){viewClassId=null;dashboard();return}
+  const nav=e.target.closest("[data-director-page]");if(nav){pushPrincipalSnapshot();directorSection=nav.dataset.directorPage;viewClassId=null;directorMenu=false;dashboard();return}
+  const c=e.target.closest("[data-class-detail]");if(c){pushPrincipalSnapshot();viewClassId=c.dataset.classDetail;directorSection="classes";dashboard();return}
+  if(e.target.closest("[data-class-back]")){pushPrincipalSnapshot();viewClassId=null;dashboard();return}
   const ui=e.target.closest("[data-director-action]")?.dataset.directorAction;
   if(ui==="menu"||ui==="close"){directorMenu=ui==="menu"?!directorMenu:false;dashboard();return}
  const s=e.target.closest("[data-school]");if(s){const m=members.find(x=>x.school_id===s.dataset.school&&x.role===role);if(m)try{await enter(m)}catch(ex){message(ex.message)}return}
@@ -581,7 +584,7 @@ el.addEventListener("click",async e=>{
  const a=e.target.closest("[data-action]")?.dataset.action;
  if(a==="logout"){await client.auth.signOut();location.reload()}
  if(a==="signup")signup();if(a==="back")login();
- if(a==="create")newSchool();if(a==="picker"){directorMenu=false;viewClassId=null;directorSection="home";picker()}
+ if(a==="create"){pushPrincipalSnapshot();newSchool()}if(a==="picker"){pushPrincipalSnapshot();directorMenu=false;viewClassId=null;directorSection="home";picker()}
 });
 el.addEventListener("change",e=>{
  if(e.target.id==="weeklyScheduleFile"){const file=e.target.files?.[0];if(file)loadWeeklyWorkbook(file);return}
