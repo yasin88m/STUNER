@@ -1,7 +1,7 @@
 /* Dedicated multi-school teacher workspace for STUNER. All reads respect Supabase RLS. */
 (function(){
 "use strict";
-const state={client:null,user:null,root:null,members:[],schools:[],classes:[],links:[],students:[],assignments:[],views:[],submissions:[],grades:[],gradeImportRows:[],inboxNotifications:[],submissionsInitialized:false,submissionChangesDetected:false,pollTimer:null,page:"home",joinNote:"",onMembershipsChanged:null,menu:false,schoolId:"",classId:"",busy:false,flashMessage:"",flashType:"",backInstalled:false};
+const state={client:null,user:null,root:null,members:[],schools:[],classes:[],links:[],students:[],assignments:[],views:[],submissions:[],grades:[],gradeImportRows:[],inboxNotifications:[],submissionsInitialized:false,submissionChangesDetected:false,pollTimer:null,page:"home",joinNote:"",onMembershipsChanged:null,menu:false,schoolId:"",classId:"",busy:false,flashMessage:"",flashType:"",backInstalled:false,homeMenu:false};
 const esc=x=>String(x??"").replace(/[&<>"']/g,a=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[a]));
 const icon=n=>'<i data-lucide="'+n+'"></i>';
 const schoolName=id=>state.schools.find(x=>x.school_id===id)?.schools?.name||"مدرسه";
@@ -11,6 +11,9 @@ const schoolStudents=id=>state.students.filter(s=>s.school_id===id&&schoolClasse
 const countWork=id=>state.assignments.filter(a=>a.school_id===id).length;
 const activeSchool=()=>state.schools.find(s=>s.school_id===state.schoolId)||state.schools[0];
 const displaySchool=id=>esc(schoolName(id));
+function teacherSnapshot(){return {stunerTeacher:true,page:state.page,schoolId:state.schoolId,classId:state.classId};}
+function pushTeacherSnapshot(){try{history.pushState(teacherSnapshot(),"",location.href)}catch{}}
+function installTeacherBack(){if(state.backInstalled)return;state.backInstalled=true;try{history.replaceState(teacherSnapshot(),"",location.href)}catch{}window.addEventListener("popstate",event=>{if(!state.root||!state.root.isConnected)return;if(event.state?.stunerTeacher){state.page=event.state.page||"home";state.schoolId=state.schools.some(x=>x.school_id===event.state.schoolId)?event.state.schoolId:state.schools[0]?.school_id||"";state.classId=event.state.classId||"";state.menu=false;state.homeMenu=false;render();if(state.page==="home"&&!state.classId){try{history.pushState(teacherSnapshot(),"",location.href)}catch{}}}else{state.page="home";state.classId="";state.menu=false;state.homeMenu=false;render();try{history.pushState(teacherSnapshot(),"",location.href)}catch{}}});}
 const nav=[
  ["home","داشبورد","layout-dashboard"],
  ["create-task","ثبت تکلیف","clipboard-check"],
@@ -163,11 +166,13 @@ function workPage(){
  const notice=state.flashMessage?'<div class="teacher-work-feedback '+(state.flashType==="success"?"is-success":"is-error")+'" role="status" aria-live="polite">'+icon(state.flashType==="success"?"check-circle":"alert-circle")+'<span>'+esc(state.flashMessage)+'</span></div>':"";
  return '<section class="portal-card"><div class="teacher-card-heading"><div><h2>فعالیت‌های ثبت‌شده</h2><p>فهرست تکالیف، امتحانات و پروژه‌هایی که ارسال کرده‌اید</p></div><div class="teacher-work-actions"><button type="button" data-teacher-refresh class="portal-secondary">به‌روزرسانی گزارش‌ها</button><button data-teacher-page="create-task" class="portal-secondary">'+icon("plus")+' تکلیف</button><button data-teacher-page="create-exam" class="portal-secondary">'+icon("plus")+' امتحان</button><button data-teacher-page="create-project" class="portal-secondary">'+icon("plus")+' پروژه</button></div></div>'+notice+workRows(state.assignments)+'</section>';
 }
+function profilePage(){const meta=state.user?.user_metadata||{};const display=meta.display_name||meta.full_name||state.schools[0]?.display_name||"معلم";return '<section class="portal-card"><div class="teacher-card-heading"><div><h2>'+icon("user-round")+' پروفایل معلم</h2><p>اطلاعات حساب و مدارس محل تدریس</p></div></div><div class="principal-summary-grid"><div class="principal-summary-item"><small>نام نمایشی</small><strong>'+esc(display)+'</strong></div><div class="principal-summary-item"><small>ایمیل حساب</small><strong dir="ltr">'+esc(state.user?.email||"—")+'</strong></div><div class="principal-summary-item"><small>نقش</small><strong>معلم</strong></div><div class="principal-summary-item"><small>تعداد مدارس</small><strong>'+state.schools.length+'</strong></div></div><button type="button" class="portal-secondary" data-teacher-page="schools">'+icon("school")+' مشاهده مدارس من</button></section>'}
 function render(){
  if(!state.root)return;
- const pages={home:home,schools:schoolsPage,classes:classesPage,create:()=>createPage("task"),"create-task":()=>createPage("task"),"create-exam":()=>createPage("exam"),"create-project":()=>createPage("project"),work:workPage,grades:gradePage};
- const label=nav.find(n=>n[0]===state.page)?.[1]||"پنل معلم";
- state.root.innerHTML='<div class="teacher-shell"><header class="teacher-appbar"><button type="button" class="portal-hamburger" data-teacher-menu="toggle" aria-label="باز کردن منوی معلم" aria-expanded="'+state.menu+'"><i data-lucide="menu"></i></button><div class="teacher-page-title"><small>STUNER · پنل معلم</small><h1>'+esc(label)+'</h1></div><span class="teacher-appbar-school">'+icon("school")+' '+displaySchool(state.schoolId)+'</span></header>'+
+ const pages={home:home,profile:profilePage,schools:schoolsPage,classes:classesPage,create:()=>createPage("task"),"create-task":()=>createPage("task"),"create-exam":()=>createPage("exam"),"create-project":()=>createPage("project"),work:workPage,grades:gradePage};
+ const title=schoolName(state.schoolId);
+ const homeMenu=state.homeMenu?'<div class="principal-home-dropdown" role="menu"><button type="button" data-teacher-home-page="profile">'+icon("user-round")+' پروفایل</button><button type="button" data-teacher-home-page="schools">'+icon("school")+' مدارس من</button><button type="button" data-action="picker">'+icon("repeat")+' تغییر نقش یا مدرسه</button><button type="button" data-action="logout">'+icon("log-out")+' خروج از حساب</button></div>':"";
+ state.root.innerHTML='<div class="teacher-shell"><header class="teacher-appbar"><button type="button" class="portal-hamburger" data-teacher-menu="toggle" aria-label="باز کردن منوی معلم" aria-expanded="'+state.menu+'"><i data-lucide="menu"></i></button><div class="teacher-page-title"><small>STUNER · پنل معلم</small><h1>'+esc(title)+'</h1></div><div class="principal-home-menu-wrap"><button type="button" class="principal-home-button" data-teacher-home-menu="toggle" aria-label="باز کردن منوی حساب" aria-expanded="'+state.homeMenu+'">'+icon("house")+'</button>'+homeMenu+'</div></header>'+
  (state.menu?'<div class="portal-director-nav"><button type="button" class="portal-nav-scrim" data-teacher-menu="close" aria-label="بستن منو"></button><nav class="portal-nav-menu" aria-label="منوی معلم"><div class="portal-nav-title"><strong>'+icon("graduation-cap")+' پنل معلم</strong><button data-teacher-menu="close" aria-label="بستن">×</button></div><label class="portal-menu-search"><i data-lucide="search"></i><input type="search" data-portal-menu-search placeholder="جست‌وجو در بخش‌ها..." autocomplete="off" aria-label="جست‌وجو در منوی معلم"></label>'+nav.map(n=>'<button class="'+(n[0]===state.page?"active":"")+'" data-teacher-page="'+n[0]+'">'+icon(n[2])+' '+n[1]+'</button>').join("")+'<button data-action="picker">'+icon("repeat")+' تغییر نقش یا مدرسه</button><button data-action="logout">'+icon("log-out")+' خروج از حساب</button></nav></div>':"")+
  '<main class="teacher-page">'+(state.inboxNotifications.length?'<aside class="teacher-inbox-notices" role="status" aria-live="polite"><strong>'+icon("bell-ring")+' اعلان تحویل پروژه</strong>'+state.inboxNotifications.slice(0,5).map(n=>'<div><span><b>'+esc(n.student)+'</b> '+(n.updated?'نسخه جدید پروژه «':'پروژه «')+esc(n.project)+'» را '+(n.updated?'ارسال کرده است.':'تحویل داده است.')+'</span><small>'+esc(viewTime(n.submittedAt))+'</small></div>').join("")+'</aside>':"")+pages[state.page]()+'</main></div>';
  window.STUNER_ICONS?.refresh?.();
@@ -279,14 +284,16 @@ async function onClick(e){
   return;
  }
  const page=e.target.closest("[data-teacher-page]");
- if(page){state.page=page.dataset.teacherPage;state.menu=false;state.classId="";render();return}
+ if(page){pushTeacherSnapshot();state.page=page.dataset.teacherPage;state.menu=false;state.homeMenu=false;state.classId="";render();return}
  const menu=e.target.closest("[data-teacher-menu]");
- if(menu){state.menu=menu.dataset.teacherMenu==="toggle"?!state.menu:false;render();return}
+ if(menu){state.menu=menu.dataset.teacherMenu==="toggle"?!state.menu:false;state.homeMenu=false;render();return}
+ const homeToggle=e.target.closest("[data-teacher-home-menu]");if(homeToggle){state.homeMenu=!state.homeMenu;state.menu=false;render();return}
+ const homePage=e.target.closest("[data-teacher-home-page]");if(homePage){pushTeacherSnapshot();state.page=homePage.dataset.teacherHomePage;state.homeMenu=false;state.menu=false;render();return}
  const school=e.target.closest("[data-teacher-school]");
- if(school){const id=school.dataset.teacherSchool;if(!state.schools.some(s=>s.school_id===id))return;state.schoolId=id;state.page="classes";state.classId="";state.menu=false;render();return}
+ if(school){const id=school.dataset.teacherSchool;if(!state.schools.some(s=>s.school_id===id))return;pushTeacherSnapshot();state.schoolId=id;state.page="classes";state.classId="";state.menu=false;state.homeMenu=false;render();return}
  const c=e.target.closest("[data-teacher-class]");
- if(c){if(!schoolClasses(state.schoolId).some(x=>x.id===c.dataset.teacherClass))return;state.classId=c.dataset.teacherClass;render();return}
- if(e.target.closest("[data-teacher-back]")){state.classId="";render()}
+ if(c){if(!schoolClasses(state.schoolId).some(x=>x.id===c.dataset.teacherClass))return;pushTeacherSnapshot();state.classId=c.dataset.teacherClass;render();return}
+ if(e.target.closest("[data-teacher-back]")){pushTeacherSnapshot();state.classId="";render()}
 }
 function onChange(e){
  if(e.target.matches("#teacherGradeSchool")){const id=e.target.value;if(!state.schools.some(s=>s.school_id===id))return;state.schoolId=id;render();}
@@ -423,13 +430,13 @@ window.STUNER_TEACHER_UI={
   state.client=client;state.user=user;state.root=root;state.onMembershipsChanged=onMembershipsChanged;
   state.schools=members.filter(m=>m.role==="teacher");
   state.schoolId=state.schools.some(m=>m.school_id===active.school_id)?active.school_id:state.schools[0]?.school_id||"";
-  state.page="home";state.menu=false;state.classId="";state.submissions=[];state.submissionsInitialized=false;state.inboxNotifications=[];if(state.pollTimer)clearInterval(state.pollTimer);
+  state.page="home";state.menu=false;state.homeMenu=false;state.classId="";state.backInstalled=false;state.submissions=[];state.submissionsInitialized=false;state.inboxNotifications=[];if(state.pollTimer)clearInterval(state.pollTimer);
   if(!window.__stunerTeacherFocusRefresh){
    window.__stunerTeacherFocusRefresh=true;
    window.addEventListener("focus",()=>{if(state.root&&state.page==="work")refresh().catch(()=>{})});
   }
-  if(!root.dataset.teacherEvents){root.dataset.teacherEvents="1";document.addEventListener("click",e=>{if(root.isConnected&&root.contains(e.target))onClick(e)},true);root.addEventListener("input",e=>{const input=e.target.closest("[data-portal-menu-search]");if(!input)return;const q=input.value.trim().toLocaleLowerCase("fa");root.querySelectorAll(".portal-nav-menu>[data-teacher-page]").forEach(item=>{item.hidden=!item.textContent.toLocaleLowerCase("fa").includes(q)});});root.addEventListener("change",onChange);root.addEventListener("submit",onSubmit)}
-  try{await load();render();state.pollTimer=setInterval(async()=>{if(document.visibilityState==="hidden"||!state.root)return;try{await load();if(state.submissionChangesDetected&&(state.page==="home"||state.page==="work"))render()}catch(err){console.warn("دریافت اعلان تحویل پروژه ناموفق بود:",err)}},25000)}catch(err){root.innerHTML='<section class="portal-card"><h2>اشکال در دریافت اطلاعات مدارس</h2><p>'+esc(err.message)+'</p><button class="portal-secondary" data-action="picker">بازگشت</button></section>'}
+  if(!root.dataset.teacherEvents){root.dataset.teacherEvents="1";document.addEventListener("click",e=>{if(root.isConnected&&root.contains(e.target))onClick(e)},true);root.addEventListener("input",e=>{const input=e.target.closest("[data-portal-menu-search]");if(input){const q=input.value.trim().toLocaleLowerCase("fa");root.querySelectorAll(".portal-nav-menu>[data-teacher-page]").forEach(item=>{item.hidden=!item.textContent.toLocaleLowerCase("fa").includes(q)});return;}const search=e.target.closest("[data-teacher-search]");if(search){const q=search.value.trim().toLocaleLowerCase("fa"),selector=search.dataset.teacherSearch;let visible=0;root.querySelectorAll(selector).forEach(item=>{const match=item.textContent.toLocaleLowerCase("fa").includes(q);item.hidden=!match;if(match)visible++;});const empty=root.querySelector(search.dataset.emptyTarget||"");if(empty)empty.hidden=visible!==0;}});root.addEventListener("change",onChange);root.addEventListener("submit",onSubmit)}
+  try{installTeacherBack();await load();render();state.pollTimer=setInterval(async()=>{if(document.visibilityState==="hidden"||!state.root)return;try{await load();if(state.submissionChangesDetected&&(state.page==="home"||state.page==="work"))render()}catch(err){console.warn("دریافت اعلان تحویل پروژه ناموفق بود:",err)}},25000)}catch(err){root.innerHTML='<section class="portal-card"><h2>اشکال در دریافت اطلاعات مدارس</h2><p>'+esc(err.message)+'</p><button class="portal-secondary" data-action="picker">بازگشت</button></section>'}
  },
  refresh
 };
