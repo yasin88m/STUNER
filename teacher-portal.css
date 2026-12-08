@@ -328,3 +328,11 @@
  .principal-shell .principal-summary-grid{gap:8px}
  .principal-shell .principal-summary-item{padding:11px 10px}
 }
+
+/* Teacher panel header and searchable lists */
+.teacher-list-search{margin:12px 0 14px}
+.teacher-work-list{display:grid;gap:0;min-width:0}
+.teacher-work-list .teacher-empty{padding:14px 4px}
+.teacher-appbar .principal-home-menu-wrap{margin-inline-start:2px}
+.teacher-appbar .principal-home-dropdown{top:calc(100% + 9px);left:0}
+@media(max-width:520px){.teacher-appbar{gap:9px}.teacher-appbar .principal-home-button{width:42px;height:42px}.teacher-appbar .principal-home-dropdown{left:0;width:176px}}
