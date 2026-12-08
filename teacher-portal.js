@@ -279,14 +279,14 @@ async function onClick(e){
   return;
  }
  const page=e.target.closest("[data-teacher-page]");
- if(page){pushTeacherSnapshot();state.page=page.dataset.teacherPage;state.menu=false;state.classId="";render();return}
+ if(page){state.page=page.dataset.teacherPage;state.menu=false;state.classId="";render();return}
  const menu=e.target.closest("[data-teacher-menu]");
  if(menu){state.menu=menu.dataset.teacherMenu==="toggle"?!state.menu:false;render();return}
  const school=e.target.closest("[data-teacher-school]");
- if(school){pushTeacherSnapshot();const id=school.dataset.teacherSchool;if(!state.schools.some(s=>s.school_id===id))return;state.schoolId=id;state.page="classes";state.classId="";state.menu=false;render();return}
+ if(school){const id=school.dataset.teacherSchool;if(!state.schools.some(s=>s.school_id===id))return;state.schoolId=id;state.page="classes";state.classId="";state.menu=false;render();return}
  const c=e.target.closest("[data-teacher-class]");
- if(c){if(!schoolClasses(state.schoolId).some(x=>x.id===c.dataset.teacherClass))return;pushTeacherSnapshot();state.classId=c.dataset.teacherClass;render();return}
- if(e.target.closest("[data-teacher-back]")){pushTeacherSnapshot();state.classId="";render()}
+ if(c){if(!schoolClasses(state.schoolId).some(x=>x.id===c.dataset.teacherClass))return;state.classId=c.dataset.teacherClass;render();return}
+ if(e.target.closest("[data-teacher-back]")){state.classId="";render()}
 }
 function onChange(e){
  if(e.target.matches("#teacherGradeSchool")){const id=e.target.value;if(!state.schools.some(s=>s.school_id===id))return;state.schoolId=id;render();}
