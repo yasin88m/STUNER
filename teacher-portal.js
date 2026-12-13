@@ -119,11 +119,7 @@ const CREATE_META={
 function createPage(fixedKind="task"){
  const kind=CREATE_META[fixedKind]?fixedKind:"task";
  const meta=CREATE_META[kind];
- const switcher='<div class="teacher-create-switcher" role="tablist" aria-label="انتخاب نوع ثبت">'+
-  [["create-task","task","تکلیف","clipboard-check"],["create-exam","exam","امتحان","graduation-cap"],["create-project","project","پروژه","file-text"]].map(x=>
-   '<button type="button" role="tab" aria-selected="'+(x[1]===kind)+'" class="teacher-create-tab '+(x[1]===kind?"active":"")+'" data-teacher-page="'+x[0]+'">'+icon(x[3])+' '+x[2]+'</button>'
-  ).join("")+'</div>';
- return '<section class="portal-card teacher-create-card"><div class="teacher-card-heading"><div><h2>'+icon(meta.icon)+' '+meta.title+'</h2><p>'+meta.subtitle+'</p></div></div>'+switcher+'<form id="teacherMultiAssignmentForm" class="portal-form">'+
+ return '<section class="portal-card teacher-create-card"><div class="teacher-card-heading"><div><h2>'+icon(meta.icon)+' '+meta.title+'</h2><p>'+meta.subtitle+'</p></div></div><form id="teacherMultiAssignmentForm" class="portal-form">'+
  '<input type="hidden" name="kind" value="'+kind+'">'+
  '<label class="teacher-target-mode">مدرسه<select name="school_id" id="teacherAssignmentSchool" required>'+schoolOptions()+'</select></label>'+
  '<label class="teacher-target-mode">ارسال برای<select name="audience" id="teacherAudience"><option value="grade">همه دانش‌آموزان یک پایه</option><option value="classes">یک یا چند کلاس مشخص</option><option value="students">دانش‌آموزان انتخابی</option></select></label>'+
