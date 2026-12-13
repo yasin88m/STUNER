@@ -156,10 +156,14 @@ function projectSubmissionRows(a){
 }
 function workRows(rows){
  return rows.length?rows.map(a=>{
-  const target=a.student_id?("دانش‌آموز: "+(state.students.find(s=>s.user_id===a.student_id)?.display_name||"دانش‌آموز انتخابی")):(state.classes.find(c=>c.id===a.class_id)?.name||"کلاس");
+  const chosen=state.students.find(s=>s.user_id===a.student_id&&s.school_id===a.school_id);
+  const cls=state.classes.find(c=>c.id===a.class_id&&c.school_id===a.school_id);
+  const target=a.student_id?(chosen?.display_name||"دانش‌آموز انتخابی"):(cls?.name||"کلاس مشخص‌نشده");
   const kindLabel=a.kind==="task"?"تکلیف":a.kind==="project"?"پروژه":"امتحان";
   const kindIcon=a.kind==="task"?"clipboard-check":a.kind==="project"?"file-text":"graduation-cap";
-  return '<article class="teacher-activity-card" data-teacher-work-row><div class="teacher-work-row"><span class="teacher-work-icon">'+icon(kindIcon)+'</span><div class="teacher-work-main"><strong>'+esc(a.title)+'</strong><small>'+kindLabel+' · '+esc(a.subject)+' · '+displaySchool(a.school_id)+' · '+esc(target)+'</small></div><div class="teacher-work-meta"><span class="teacher-work-date">'+esc(window.STUNER_JALALI.formatted(a.due_date))+'</span><button type="button" class="portal-secondary teacher-delete-work" data-teacher-delete-work="'+esc(a.id)+'">حذف</button></div></div>'+(a.kind==="project"?projectSubmissionRows(a):assignmentViewReport(a))+'</article>';
+  const targets=a.student_id?(chosen?[chosen]:[]):state.students.filter(st=>st.school_id===a.school_id&&st.class_id===a.class_id);
+  const roster=a.kind==="project"?projectSubmissionRows(a):a.kind==="task"?assignmentViewReport(a):'<section class="teacher-project-submissions"><div class="teacher-project-submission-heading"><strong>'+icon("users")+' دانش‌آموزان کلاس</strong><span>'+targets.length+' نفر</span></div>'+(targets.map(st=>'<div class="teacher-project-submission"><div class="teacher-project-student-info"><strong>'+esc(st.display_name||"دانش‌آموز")+'</strong></div></div>').join("")||'<p class="teacher-empty">دانش‌آموزی برای این کلاس پیدا نشد.</p>')+'</section>';
+  return '<details class="teacher-activity-card" data-teacher-work-row><summary class="teacher-activity-summary"><span class="teacher-work-icon">'+icon(kindIcon)+'</span><span class="teacher-work-main"><strong>'+esc(a.title)+'</strong><small>'+kindLabel+' · '+esc(a.subject)+' · '+displaySchool(a.school_id)+'</small><small class="teacher-activity-class">'+icon("school")+' '+esc(target)+'</small></span><span class="teacher-activity-summary-side"><span class="teacher-work-date">'+esc(window.STUNER_JALALI.formatted(a.due_date))+'</span><span class="teacher-activity-chevron">'+icon("chevron-down")+'</span></span></summary><div class="teacher-activity-expanded"><div class="teacher-activity-actions"><button type="button" class="portal-secondary teacher-delete-work" data-teacher-delete-work="'+esc(a.id)+'">حذف فعالیت</button></div>'+roster+'</div></details>';
  }).join(""):'<p class="teacher-empty">هنوز تکلیف، امتحان یا پروژه‌ای ثبت نشده است.</p>';
 }
 function workPage(){
