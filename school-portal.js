@@ -137,7 +137,7 @@ async function sync(){
   else if(availableRoles.length===1)role=availableRoles[0];
   else if(availableRoles.length&&!availableRoles.includes(role))role=availableRoles[0];
   if(!members.length&&accountRole==="principal")role="principal";
- if(role==="principal")await loadAssets(["./stuner-icons.js?v=29",XLSX_READER,"./school-import.js","./school-database.js?v=35"],["./school-import.css?v=29","./school-database.css?v=35","./teacher-portal.css?v=41"]);
+ if(role==="principal")await loadAssets(["./stuner-icons.js?v=29",XLSX_READER,"./school-import.js","./school-database.js?v=35"],["./school-import.css?v=29","./school-database.css?v=35","./teacher-portal.css?v=42"]);
  const old=sessionStorage.getItem("stuner.school");
  const last=members.find(m=>m.school_id===old&&m.role===role);
  if(last)await enter(last);else picker();
@@ -224,7 +224,7 @@ async function enter(member){
  }
  if(member.role==="teacher"){
   show();
-  await loadAssets(["./stuner-icons.js?v=29","./stuner-jalali.js?v=2","./teacher-portal.js?v=48"],["./teacher-portal.css?v=40"]);
+  await loadAssets(["./stuner-icons.js?v=29","./stuner-jalali.js?v=2","./teacher-portal.js?v=49"],["./teacher-portal.css?v=40"]);
   if(!window.STUNER_TEACHER_UI)throw Error("پنل معلم بارگذاری نشده است.");
   await window.STUNER_TEACHER_UI.start({client,user,members,active:member,root:el,onMembershipsChanged:items=>{members=[...members.filter(x=>x.role!=="teacher"),...items]}});
   return;
