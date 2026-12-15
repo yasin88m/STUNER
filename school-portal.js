@@ -219,7 +219,7 @@ async function enter(member){
     }).subscribe();
   }
   window.STUNER_SCHOOL_WORK?.init(client,user,member);
-  await loadAssets(["./app.js?v=80"],[]);return;
+  await loadAssets(["./app.js?v=81"],[]);return;
  }
  if(member.role==="teacher"){
   show();
