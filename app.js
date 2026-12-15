@@ -575,6 +575,13 @@ function ensureStudentHeader(){
   settings.innerHTML='<i data-lucide="settings"></i>';
  }
  document.getElementById("topAvatar")?.remove();
+ const actions=document.querySelector(".topbar-actions");
+ if(actions&&!actions.querySelector(".student-home-menu-wrap")){
+  const wrap=document.createElement("div");
+  wrap.className="principal-home-menu-wrap student-home-menu-wrap";
+  wrap.innerHTML='<button type="button" class="principal-home-button" data-student-home-toggle aria-label="باز کردن منوی خانه" aria-expanded="false"><i data-lucide="house"></i></button><div class="principal-home-dropdown" data-student-home-dropdown role="menu" hidden><button type="button" data-page="home"><i data-lucide="house"></i> خانه</button><button type="button" data-page="profile"><i data-lucide="user-round"></i> پروفایل</button><button type="button" data-page="more"><i data-lucide="settings"></i> تنظیمات و تم</button></div>';
+  actions.insertBefore(wrap,settings||actions.firstChild);
+ }
 }
 function render(){
  let app=$("#app"),on=$("#onboarding");
@@ -757,6 +764,9 @@ document.addEventListener("stuner-student-grade-added",event=>{
 document.addEventListener("click",e=>{
  if(e.target.closest("[data-cloud-retry]")){if(!cloudLoaded)bootCloud();else if(cloudStore?.isDirty())cloudStore.flush();else if(!state.timer.running)cloudStore?.refresh();else toast("ابتدا تایمر فعال را متوقف کن تا اطلاعات بازخوانی شود.");return}
  if(!cloudLoaded)return;
+ const studentHomeToggle=e.target.closest("[data-student-home-toggle]");
+ if(studentHomeToggle){const menu=document.querySelector("[data-student-home-dropdown]");if(menu){const opening=menu.hidden;menu.hidden=!opening;studentHomeToggle.setAttribute("aria-expanded",String(opening));}return}
+ if(!e.target.closest(".student-home-menu-wrap")){const menu=document.querySelector("[data-student-home-dropdown]");if(menu&&!menu.hidden){menu.hidden=true;document.querySelector("[data-student-home-toggle]")?.setAttribute("aria-expanded","false")}}
  let themeChoice=e.target.closest("[data-theme]")?.dataset.theme;if(themeChoice){state.preferences.theme=themeChoice;save();applyStudentTheme();render();toast("تم رنگی استیونر تغییر کرد.");return}
  if(e.target.closest("[data-notice-close]")){noticesExpanded=false;document.querySelectorAll(".notification-popover").forEach(x=>x.remove());render();return}
  let noticeToggle=e.target.closest("[data-notice-toggle]");if(noticeToggle){noticesExpanded=!noticesExpanded;if(noticesExpanded){try{const ids=JSON.parse(noticeToggle.dataset.noticeIds||"[]"),read={...(state.notificationReadAt||{})},seenAt=Date.now();ids.forEach(id=>{if(!read[id])read[id]=seenAt});state.notificationReadAt=read;save()}catch(err){console.warn("ثبت زمان مشاهده اعلان‌ها انجام نشد:",err)}}else{document.querySelectorAll(".notification-popover").forEach(x=>x.remove())}render();if(noticesExpanded){const pop=document.querySelector("#app .notification-popover");if(pop)document.body.appendChild(pop)}return}
