@@ -172,7 +172,6 @@ async function enter(member){
     return result;
    }
   };
-  if(!document.getElementById("stunerStudentLogout")){const logout=document.createElement("button");logout.id="stunerStudentLogout";logout.type="button";logout.textContent="خروج از حساب";logout.className="secondary-button small-button";logout.addEventListener("click",async()=>{await client.auth.signOut();location.reload()});document.querySelector(".topbar-actions")?.appendChild(logout);}
   // Enrollment is the source of truth for the student's class and educational profile.
   if(member.class_id){
    const [cl,sch]=await Promise.all([
