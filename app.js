@@ -205,7 +205,7 @@ function renderHome(){
  let subjects=state.subjects.slice(0,4).map(s=>{let m=state.sessions.filter(x=>x.subject===s).reduce((a,x)=>a+(+x.minutes||0),0);return `<div class="subject-progress"><strong>${esc(s)}</strong><div class="progress-track"><span style="width:${Math.min(100,m/120*100)}%"></span></div><small>${shortStudyTime(m)}</small></div>`}).join("");
  let recordedSeconds=sumSessionSeconds(visibleSessions);
  const quickLaunch=`<section class="quick-launch-dock" aria-label="دسترسی سریع">
-  <button type="button" class="quick-launch-tile is-primary" data-page="timer"><span class="quick-launch-icon"><i data-lucide="timer"></i></span><strong>شروع تایمر</strong><small>۲۵ دقیقه تمرکز</small></button>
+  <button type="button" class="quick-launch-tile" data-page="timer"><span class="quick-launch-icon"><i data-lucide="timer"></i></span><strong>شروع تایمر</strong><small>۲۵ دقیقه تمرکز</small></button>
   <button type="button" class="quick-launch-tile" data-action="add-personal-task"><span class="quick-launch-icon"><i data-lucide="plus"></i></span><strong>کار شخصی جدید</strong><small>ثبت سریع هدف</small></button>
   <button type="button" class="quick-launch-tile" data-page="tasks"><span class="quick-launch-icon"><i data-lucide="clipboard-check"></i></span><strong>تکالیف کلاس</strong><small>${fa(total-done)} مورد باقی‌مانده</small></button>
   <button type="button" class="quick-launch-tile" data-page="plan"><span class="quick-launch-icon"><i data-lucide="calendar-days"></i></span><strong>برنامه هفتگی</strong><small>زنگ‌های امروز</small></button>
