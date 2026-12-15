@@ -342,3 +342,7 @@
  #portalRoot .principal-list .principal-person{padding:10px 8px;min-height:145px}
  #portalRoot .principal-list .principal-person small{font-size:9px}
 }
+
+/* Student header home dropdown reuses the school portal account-menu styling */
+.student-home-menu-wrap .principal-home-dropdown[hidden]{display:none!important}
+.student-home-menu-wrap .principal-home-dropdown{left:0;right:auto}
